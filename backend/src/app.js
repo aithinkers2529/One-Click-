@@ -26,6 +26,7 @@ app.use(
     allowedHeaders: ['Content-Type', 'Authorization'],
   })
 );
+app.use('/api/billing/razorpay/webhook', express.raw({ type: 'application/json', limit: '512kb' }));
 app.use(express.json({ limit: '1mb' }));
 app.use('/api', apiLimiter);
 

@@ -124,6 +124,42 @@ async function verifyRazorpayPayment(req, res, next) {
   }
 }
 
+async function handleRazorpayWebhook(req, res, next) {
+  try {
+    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET || process.env.RAZORPAY_KEY_SECRET;
+    const signature = req.headers['x-razorpay-signature'];
+    if (!webhookSecret || !signature) {
+      throw new AppError('Missing webhook signature or secret.', 400, 'WEBHOOK_ERROR');
+    }
+
+    const rawBody = Buffer.isBuffer(req.body) ? req.body : Buffer.from(JSON.stringify(req.body || {}));
+    const expected = crypto.createHmac('sha256', webhookSecret).update(rawBody).digest('hex');
+
+    const sigBuf = Buffer.from(String(signature), 'utf8');
+    const expBuf = Buffer.from(expected, 'utf8');
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+      throw new AppError('Invalid Razorpay webhook signature.', 400, 'INVALID_SIGNATURE');
+    }
+
+    const event = JSON.parse(rawBody.toString('utf8'));
+    if (event.event === 'payment.captured' || event.event === 'order.paid') {
+      const userId =
+        event?.payload?.payment?.entity?.notes?.userId ||
+        event?.payload?.order?.entity?.notes?.userId;
+      if (userId) {
+        await prisma.user.update({
+          where: { id: String(userId) },
+          data: { plan: 'PRO' },
+        });
+      }
+    }
+
+    res.json({ success: true, received: true });
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function createCheckoutSession(req, res, next) {
   try {
     const stripeKey = process.env.STRIPE_SECRET_KEY;
@@ -197,6 +233,7 @@ module.exports = {
   getBillingStatus,
   createRazorpayOrder,
   verifyRazorpayPayment,
+  handleRazorpayWebhook,
   createCheckoutSession,
   activateDemoPro,
 };
