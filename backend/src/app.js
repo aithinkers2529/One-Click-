@@ -27,6 +27,7 @@ app.use(
   })
 );
 app.use('/api/billing/razorpay/webhook', express.raw({ type: 'application/json', limit: '512kb' }));
+app.use('/api/billing/cashfree/webhook', express.raw({ type: 'application/json', limit: '512kb' }));
 app.use(express.json({ limit: '1mb' }));
 app.use('/api', apiLimiter);
 

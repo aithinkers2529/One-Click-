@@ -1,6 +1,9 @@
 const express = require('express');
 const {
   getBillingStatus,
+  createCashfreeOrder,
+  verifyCashfreeOrder,
+  handleCashfreeWebhook,
   createRazorpayOrder,
   verifyRazorpayPayment,
   handleRazorpayWebhook,
@@ -11,11 +14,14 @@ const { authenticate } = require('../middleware/auth');
 
 const router = express.Router();
 
-// Public webhook endpoint (verified via x-razorpay-signature HMAC)
+// Public webhook endpoints (verified via HMAC signatures)
+router.post('/cashfree/webhook', handleCashfreeWebhook);
 router.post('/razorpay/webhook', handleRazorpayWebhook);
 
 router.use(authenticate);
 router.get('/status', getBillingStatus);
+router.post('/cashfree/order', createCashfreeOrder);
+router.post('/cashfree/verify', verifyCashfreeOrder);
 router.post('/razorpay/order', createRazorpayOrder);
 router.post('/razorpay/verify', verifyRazorpayPayment);
 router.post('/checkout', createCheckoutSession);

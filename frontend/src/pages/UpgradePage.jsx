@@ -13,11 +13,11 @@ import { billingAPI } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import { extractErrorMessage } from '../utils/formatters';
 
-function loadRazorpayScript() {
+function loadScript(src, globalName) {
   return new Promise((resolve) => {
-    if (window.Razorpay) return resolve(true);
+    if (window[globalName]) return resolve(true);
     const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.src = src;
     script.onload = () => resolve(true);
     script.onerror = () => resolve(false);
     document.body.appendChild(script);
@@ -26,7 +26,7 @@ function loadRazorpayScript() {
 
 export default function UpgradePage() {
   const { user, refreshProfile } = useAuth();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [billing, setBilling] = useState(null);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
@@ -34,15 +34,66 @@ export default function UpgradePage() {
   const [successMsg, setSuccessMsg] = useState('');
 
   useEffect(() => {
+    const cfOrderId = searchParams.get('cashfree_order_id');
     if (searchParams.get('payment') === 'cancelled') {
       setError('Payment was cancelled. You can retry anytime.');
     }
-    billingAPI
-      .status()
-      .then((res) => setBilling(res.data.data))
-      .catch((err) => setError(extractErrorMessage(err, 'Failed to load billing status.')))
-      .finally(() => setLoading(false));
-  }, [searchParams]);
+
+    async function init() {
+      try {
+        if (cfOrderId) {
+          setProcessing(true);
+          const verifyRes = await billingAPI.verifyCashfreeOrder(cfOrderId);
+          setSuccessMsg(verifyRes.data.data.message);
+          await refreshProfile();
+          setSearchParams({}, { replace: true });
+        }
+      } catch (err) {
+        setError(extractErrorMessage(err, 'Cashfree payment verification failed.'));
+      } finally {
+        setProcessing(false);
+      }
+
+      try {
+        const res = await billingAPI.status();
+        setBilling(res.data.data);
+      } catch (err) {
+        setError(extractErrorMessage(err, 'Failed to load billing status.'));
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    init();
+  }, [searchParams, setSearchParams, refreshProfile]);
+
+  const handleCashfreePayment = async () => {
+    setError('');
+    setSuccessMsg('');
+    setProcessing(true);
+
+    try {
+      const sdkLoaded = await loadScript('https://sdk.cashfree.com/js/v3/cashfree.js', 'Cashfree');
+      if (!sdkLoaded) {
+        throw new Error('Failed to load Cashfree Checkout SDK.');
+      }
+
+      const orderRes = await billingAPI.createCashfreeOrder();
+      const { paymentSessionId, cashfreeEnv } = orderRes.data.data;
+
+      const cashfree = window.Cashfree({
+        mode: cashfreeEnv === 'production' ? 'production' : 'sandbox',
+      });
+
+      await cashfree.checkout({
+        paymentSessionId,
+        redirectTarget: '_self',
+      });
+    } catch (err) {
+      setError(extractErrorMessage(err, 'Unable to initialize Cashfree payment.'));
+      setProcessing(false);
+    }
+  };
 
   const handleRazorpayPayment = async () => {
     setError('');
@@ -50,7 +101,7 @@ export default function UpgradePage() {
     setProcessing(true);
 
     try {
-      const sdkLoaded = await loadRazorpayScript();
+      const sdkLoaded = await loadScript('https://checkout.razorpay.com/v1/checkout.js', 'Razorpay');
       if (!sdkLoaded) {
         throw new Error('Failed to load Razorpay Checkout SDK.');
       }
@@ -154,7 +205,7 @@ export default function UpgradePage() {
   return (
     <DashboardLayout
       title="Plan & Billing"
-      subtitle="Free accounts include 2 security scans — upgrade to Pro via Razorpay for unlimited scanning"
+      subtitle="Free accounts include 2 security scans — upgrade to Pro for unlimited scanning"
     >
       {error && (
         <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-2">
@@ -272,6 +323,15 @@ export default function UpgradePage() {
                     <ShieldCheck className="w-4 h-4" />
                     <span>Pro Plan Active — Unlimited Scans Unlocked</span>
                   </div>
+                ) : billing?.cashfreeConfigured ? (
+                  <button
+                    onClick={handleCashfreePayment}
+                    disabled={processing}
+                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
+                  >
+                    <CreditCard className="w-4 h-4" />
+                    <span>{processing ? 'Opening Cashfree...' : 'Pay ₹9 via UPI / QR / Card (Cashfree)'}</span>
+                  </button>
                 ) : billing?.razorpayConfigured ? (
                   <button
                     onClick={handleRazorpayPayment}
@@ -291,21 +351,16 @@ export default function UpgradePage() {
                     <span>{processing ? 'Redirecting to Stripe...' : 'Pay with Stripe'}</span>
                   </button>
                 ) : (
-                  <>
-                    <button
-                      onClick={handleDemoActivate}
-                      disabled={processing}
-                      className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 disabled:opacity-50"
-                    >
-                      <Sparkles className="w-4 h-4 text-blue-400" />
-                      <span>
-                        {processing ? 'Activating...' : 'Complete Payment (Demo Mode — Unlock Pro)'}
-                      </span>
-                    </button>
-                    <p className="text-[11px] text-slate-500 text-center">
-                      Demo mode active. Add <code>RAZORPAY_KEY_ID</code> &amp; <code>RAZORPAY_KEY_SECRET</code> in Vercel env for live Razorpay UPI/Card checkout.
-                    </p>
-                  </>
+                  <button
+                    onClick={handleDemoActivate}
+                    disabled={processing}
+                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 disabled:opacity-50"
+                  >
+                    <Sparkles className="w-4 h-4 text-blue-400" />
+                    <span>
+                      {processing ? 'Activating...' : 'Complete Payment (Demo Mode — Unlock Pro)'}
+                    </span>
+                  </button>
                 )}
               </div>
             </div>

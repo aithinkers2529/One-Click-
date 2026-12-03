@@ -77,6 +77,8 @@ export const adminAPI = {
 
 export const billingAPI = {
   status: () => api.get('/billing/status'),
+  createCashfreeOrder: () => api.post('/billing/cashfree/order'),
+  verifyCashfreeOrder: (orderId) => api.post('/billing/cashfree/verify', { orderId }),
   createRazorpayOrder: () => api.post('/billing/razorpay/order'),
   verifyRazorpayPayment: (payload) => api.post('/billing/razorpay/verify', payload),
   checkout: () => api.post('/billing/checkout'),
