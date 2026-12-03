@@ -36,8 +36,8 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
+    <div className="min-h-screen bg-slate-50 bg-grid-subtle flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center animate-fade-in-up">
         <Link to="/" className="inline-flex items-center gap-2 text-slate-900">
           <div className="p-2 rounded-lg bg-slate-900 text-white">
             <ShieldCheck className="w-6 h-6" />

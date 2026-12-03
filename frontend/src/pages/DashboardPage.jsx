@@ -259,7 +259,7 @@ export default function DashboardPage() {
 
             {/* Right: Uniform 2x2 KPI Cards (consistent neutral border & clear details) */}
             <div className="lg:col-span-7 grid grid-cols-2 gap-4">
-              <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between">
+              <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between card-interactive">
                 <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
                   <span>Total Projects</span>
                   <FolderKanban className="w-4 h-4 text-slate-400" />
@@ -272,7 +272,7 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between">
+              <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between card-interactive">
                 <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
                   <span>Total Scans</span>
                   <Activity className="w-4 h-4 text-slate-400" />
@@ -285,7 +285,7 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between">
+              <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between card-interactive">
                 <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
                   <span>Critical &amp; High</span>
                   <AlertOctagon className="w-4 h-4 text-slate-400" />
@@ -298,7 +298,7 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between">
+              <div className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between card-interactive">
                 <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-500">
                   <span>Medium &amp; Low</span>
                   <ShieldCheck className="w-4 h-4 text-slate-400" />

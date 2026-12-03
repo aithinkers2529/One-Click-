@@ -99,7 +99,10 @@ export default function DashboardLayout({ children, title, subtitle, actions }) 
           {/* Right Status + User Menu */}
           <div className="flex items-center gap-3 shrink-0">
             <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-[11px] font-medium text-emerald-700">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+              </span>
               <span>Scanners Ready</span>
             </div>
 
@@ -165,7 +168,9 @@ export default function DashboardLayout({ children, title, subtitle, actions }) 
       </div>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-8 py-7">{children}</main>
+      <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-8 py-7 animate-fade-in-up">
+        {children}
+      </main>
     </div>
   );
 }

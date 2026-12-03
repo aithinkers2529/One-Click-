@@ -61,10 +61,14 @@ export default function LandingPage() {
       </header>
 
       {/* Hero Section */}
-      <section className="bg-slate-50 border-b border-slate-200">
+      <section className="bg-slate-50 bg-grid-subtle border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-24 grid lg:grid-cols-2 gap-12 items-center">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold mb-6">
+          <div className="animate-fade-in-up">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-blue-200 text-blue-700 text-xs font-semibold mb-6 shadow-xs">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-600" />
+              </span>
               <Terminal className="w-3.5 h-3.5" />
               <span>Scan. Secure. Deploy.</span>
             </div>
@@ -79,14 +83,14 @@ export default function LandingPage() {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link
                 to={user ? '/scans/new' : '/register'}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 active:scale-[0.99] transition-all shadow-xs"
               >
                 Start a Security Scan
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 to="/login"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 active:scale-[0.99] transition-all"
               >
                 Sign in to Workspace
               </Link>
@@ -94,7 +98,7 @@ export default function LandingPage() {
           </div>
 
           {/* Product Preview Card */}
-          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm animate-fade-in-up delay-150">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
               <div>
                 <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -165,7 +169,7 @@ export default function LandingPage() {
           ].map((card) => {
             const Icon = card.icon;
             return (
-              <div key={card.title} className="p-6 rounded-xl border border-slate-200 bg-white">
+              <div key={card.title} className="p-6 rounded-xl border border-slate-200 bg-white card-interactive">
                 <div className="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
                   <Icon className="w-5 h-5" />
                 </div>
