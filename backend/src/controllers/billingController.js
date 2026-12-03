@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const prisma = require('../config/prisma');
 const { AppError } = require('../middleware/errorHandler');
 
@@ -9,6 +10,8 @@ async function getBillingStatus(req, res, next) {
       where: { project: { userId: req.user.id } },
     });
     const isUnlimited = req.user.plan === 'PRO' || req.user.role === 'ADMIN';
+    const razorpayConfigured = Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
+    const stripeConfigured = Boolean(process.env.STRIPE_SECRET_KEY);
 
     res.json({
       success: true,
@@ -17,7 +20,103 @@ async function getBillingStatus(req, res, next) {
         freeScanLimit: FREE_SCAN_LIMIT,
         usedScans,
         scansRemaining: isUnlimited ? null : Math.max(0, FREE_SCAN_LIMIT - usedScans),
-        stripeConfigured: Boolean(process.env.STRIPE_SECRET_KEY),
+        razorpayConfigured,
+        razorpayKeyId: razorpayConfigured ? process.env.RAZORPAY_KEY_ID : null,
+        stripeConfigured,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function createRazorpayOrder(req, res, next) {
+  try {
+    const keyId = process.env.RAZORPAY_KEY_ID;
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (!keyId || !keySecret) {
+      throw new AppError(
+        'Razorpay is not configured yet. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in environment variables.',
+        503,
+        'RAZORPAY_NOT_CONFIGURED'
+      );
+    }
+
+    const auth = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
+    const amountPaise = parseInt(process.env.RAZORPAY_PRO_AMOUNT_PAISE || '19900', 10); // Rs 199 default
+
+    const rzRes = await fetch('https://api.razorpay.com/v1/orders', {
+      method: 'POST',
+      headers: {
+        Authorization: `Basic ${auth}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        amount: amountPaise,
+        currency: 'INR',
+        receipt: `rcpt_${req.user.id.slice(0, 12)}_${Date.now()}`,
+        notes: {
+          userId: req.user.id,
+          email: req.user.email,
+          plan: 'PRO',
+        },
+      }),
+    });
+
+    const order = await rzRes.json();
+    if (!rzRes.ok) {
+      throw new AppError(order?.error?.description || 'Failed to create Razorpay order.', 502, 'RAZORPAY_ERROR');
+    }
+
+    res.json({
+      success: true,
+      data: {
+        orderId: order.id,
+        amount: order.amount,
+        currency: order.currency,
+        keyId,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function verifyRazorpayPayment(req, res, next) {
+  try {
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    if (!keySecret) {
+      throw new AppError('Razorpay secret not configured.', 503, 'RAZORPAY_NOT_CONFIGURED');
+    }
+
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = req.body || {};
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      throw new AppError('Missing Razorpay payment verification fields.', 400, 'VALIDATION_ERROR');
+    }
+
+    const expected = crypto
+      .createHmac('sha256', keySecret)
+      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+      .digest('hex');
+
+    const sigBuf = Buffer.from(String(razorpay_signature), 'utf8');
+    const expBuf = Buffer.from(expected, 'utf8');
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+      throw new AppError('Invalid Razorpay payment signature.', 400, 'INVALID_SIGNATURE');
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: req.user.id },
+      data: { plan: 'PRO' },
+      select: { id: true, name: true, email: true, role: true, plan: true, createdAt: true },
+    });
+
+    res.json({
+      success: true,
+      data: {
+        user: updated,
+        paymentId: razorpay_payment_id,
+        message: 'Payment verified! Pro plan is now active with unlimited scans.',
       },
     });
   } catch (err) {
@@ -29,11 +128,7 @@ async function createCheckoutSession(req, res, next) {
   try {
     const stripeKey = process.env.STRIPE_SECRET_KEY;
     if (!stripeKey) {
-      throw new AppError(
-        'Stripe is not configured on the server yet. Set STRIPE_SECRET_KEY in environment variables or use Demo Activation for hackathon testing.',
-        503,
-        'BILLING_NOT_CONFIGURED'
-      );
+      throw new AppError('Stripe is not configured on the server.', 503, 'BILLING_NOT_CONFIGURED');
     }
 
     const origin =
@@ -73,8 +168,11 @@ async function createCheckoutSession(req, res, next) {
 
 async function activateDemoPro(req, res, next) {
   try {
-    if (process.env.STRIPE_SECRET_KEY) {
-      throw new AppError('Live Stripe billing is enabled; demo activation is disabled.', 403, 'FORBIDDEN');
+    const hasLiveGateway =
+      Boolean(process.env.STRIPE_SECRET_KEY) ||
+      Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
+    if (hasLiveGateway) {
+      throw new AppError('Live payment gateway is enabled; demo activation is disabled.', 403, 'FORBIDDEN');
     }
 
     const updated = await prisma.user.update({
@@ -95,4 +193,10 @@ async function activateDemoPro(req, res, next) {
   }
 }
 
-module.exports = { getBillingStatus, createCheckoutSession, activateDemoPro };
+module.exports = {
+  getBillingStatus,
+  createRazorpayOrder,
+  verifyRazorpayPayment,
+  createCheckoutSession,
+  activateDemoPro,
+};

@@ -13,8 +13,19 @@ import { billingAPI } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import { extractErrorMessage } from '../utils/formatters';
 
+function loadRazorpayScript() {
+  return new Promise((resolve) => {
+    if (window.Razorpay) return resolve(true);
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
 export default function UpgradePage() {
-  const { refreshProfile } = useAuth();
+  const { user, refreshProfile } = useAuth();
   const [searchParams] = useSearchParams();
   const [billing, setBilling] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -32,6 +43,66 @@ export default function UpgradePage() {
       .catch((err) => setError(extractErrorMessage(err, 'Failed to load billing status.')))
       .finally(() => setLoading(false));
   }, [searchParams]);
+
+  const handleRazorpayPayment = async () => {
+    setError('');
+    setSuccessMsg('');
+    setProcessing(true);
+
+    try {
+      const sdkLoaded = await loadRazorpayScript();
+      if (!sdkLoaded) {
+        throw new Error('Failed to load Razorpay Checkout SDK.');
+      }
+
+      const orderRes = await billingAPI.createRazorpayOrder();
+      const { orderId, amount, currency, keyId } = orderRes.data.data;
+
+      const options = {
+        key: keyId,
+        amount,
+        currency,
+        name: 'Pre-Deploy Security Scanner',
+        description: 'Pro Plan — Unlimited URL & ZIP Security Scans',
+        order_id: orderId,
+        prefill: {
+          name: user?.name || '',
+          email: user?.email || '',
+        },
+        theme: {
+          color: '#0F172A',
+        },
+        handler: async (response) => {
+          try {
+            const verifyRes = await billingAPI.verifyRazorpayPayment(response);
+            setSuccessMsg(verifyRes.data.data.message);
+            await refreshProfile();
+            const statusRes = await billingAPI.status();
+            setBilling(statusRes.data.data);
+          } catch (verifyErr) {
+            setError(extractErrorMessage(verifyErr, 'Payment verification failed.'));
+          } finally {
+            setProcessing(false);
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setProcessing(false);
+          },
+        },
+      };
+
+      const rzp = new window.Razorpay(options);
+      rzp.on('payment.failed', (resp) => {
+        setError(resp?.error?.description || 'Razorpay payment failed.');
+        setProcessing(false);
+      });
+      rzp.open();
+    } catch (err) {
+      setError(extractErrorMessage(err, 'Unable to initialize Razorpay payment.'));
+      setProcessing(false);
+    }
+  };
 
   const handleStripeCheckout = async () => {
     setError('');
@@ -69,7 +140,7 @@ export default function UpgradePage() {
   return (
     <DashboardLayout
       title="Plan & Billing"
-      subtitle="Free accounts include 2 security scans — upgrade to Pro for unlimited scanning"
+      subtitle="Free accounts include 2 security scans — upgrade to Pro via Razorpay for unlimited scanning"
     >
       {error && (
         <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-2">
@@ -130,7 +201,7 @@ export default function UpgradePage() {
               <div>
                 <div className="text-sm font-semibold text-slate-900">Free Starter</div>
                 <div className="mt-2 flex items-baseline gap-1">
-                  <span className="text-3xl font-bold text-slate-900">$0</span>
+                  <span className="text-3xl font-bold text-slate-900">₹0</span>
                   <span className="text-xs text-slate-500">/ forever</span>
                 </div>
                 <ul className="mt-5 space-y-2.5 text-xs text-slate-600">
@@ -162,7 +233,7 @@ export default function UpgradePage() {
                   </span>
                 </div>
                 <div className="mt-2 flex items-baseline gap-1">
-                  <span className="text-3xl font-bold text-slate-900">$19</span>
+                  <span className="text-3xl font-bold text-slate-900">₹199</span>
                   <span className="text-xs text-slate-500">/ one-time unlock</span>
                 </div>
                 <ul className="mt-5 space-y-2.5 text-xs text-slate-600">
@@ -187,6 +258,15 @@ export default function UpgradePage() {
                     <ShieldCheck className="w-4 h-4" />
                     <span>Pro Plan Active — Unlimited Scans Unlocked</span>
                   </div>
+                ) : billing?.razorpayConfigured ? (
+                  <button
+                    onClick={handleRazorpayPayment}
+                    disabled={processing}
+                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
+                  >
+                    <CreditCard className="w-4 h-4" />
+                    <span>{processing ? 'Opening Razorpay...' : 'Pay ₹199 with Razorpay (UPI / Card)'}</span>
+                  </button>
                 ) : billing?.stripeConfigured ? (
                   <button
                     onClick={handleStripeCheckout}
@@ -194,7 +274,7 @@ export default function UpgradePage() {
                     className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
                   >
                     <CreditCard className="w-4 h-4" />
-                    <span>{processing ? 'Redirecting to Stripe...' : 'Pay $19 with Stripe'}</span>
+                    <span>{processing ? 'Redirecting to Stripe...' : 'Pay with Stripe'}</span>
                   </button>
                 ) : (
                   <>
@@ -209,7 +289,7 @@ export default function UpgradePage() {
                       </span>
                     </button>
                     <p className="text-[11px] text-slate-500 text-center">
-                      Demo billing mode active. Set <code>STRIPE_SECRET_KEY</code> in Vercel env for live Stripe checkout.
+                      Demo mode active. Add <code>RAZORPAY_KEY_ID</code> &amp; <code>RAZORPAY_KEY_SECRET</code> in Vercel env for live Razorpay UPI/Card checkout.
                     </p>
                   </>
                 )}
