@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowUpRight, Download, Plus, Search, FileSpreadsheet } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowUpRight, Download, Plus, Search, FileSpreadsheet, RotateCw } from 'lucide-react';
 import DashboardLayout from '../layouts/DashboardLayout';
 import StatusBadge from '../components/StatusBadge';
 import { scansAPI } from '../services/api';
 import { formatDate, getScoreColor, extractErrorMessage, triggerPdfDownload } from '../utils/formatters';
 
 export default function ScanHistoryPage() {
+  const navigate = useNavigate();
   const [scans, setScans] = useState([]);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [rescanningId, setRescanningId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -80,6 +82,23 @@ export default function ScanHistoryPage() {
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
+  };
+
+  const handleRescan = async (scan) => {
+    if (!scan.project?.targetUrl) return;
+    setRescanningId(scan.id);
+    setError('');
+    try {
+      const res = await scansAPI.startUrl({
+        projectName: scan.project.projectName,
+        targetUrl: scan.project.targetUrl,
+        authorized: true,
+      });
+      navigate(`/scans/${res.data.data.scan.id}/progress`);
+    } catch (err) {
+      setError(extractErrorMessage(err, 'Failed to start re-scan.'));
+      setRescanningId(null);
+    }
   };
 
   return (
@@ -241,6 +260,17 @@ export default function ScanHistoryPage() {
                           >
                             <Download className="w-3.5 h-3.5" />
                             <span>PDF</span>
+                          </button>
+                        )}
+                        {scan.scanType === 'URL' && scan.project?.targetUrl && (
+                          <button
+                            onClick={() => handleRescan(scan)}
+                            disabled={rescanningId === scan.id}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:text-slate-900 disabled:opacity-50"
+                            title="Re-scan this URL"
+                          >
+                            <RotateCw className={`w-3.5 h-3.5 ${rescanningId === scan.id ? 'animate-spin' : ''}`} />
+                            <span>Re-scan</span>
                           </button>
                         )}
                       </div>
