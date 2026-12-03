@@ -214,21 +214,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {loading ? (
-        <div className="space-y-6">
-          <div className="grid lg:grid-cols-12 gap-5">
-            <div className="lg:col-span-5 h-56 rounded-xl bg-white border border-slate-200 p-5 animate-pulse" />
-            <div className="lg:col-span-7 grid grid-cols-2 gap-4">
-              <div className="h-26 rounded-xl bg-white border border-slate-200 animate-pulse" />
-              <div className="h-26 rounded-xl bg-white border border-slate-200 animate-pulse" />
-              <div className="h-26 rounded-xl bg-white border border-slate-200 animate-pulse" />
-              <div className="h-26 rounded-xl bg-white border border-slate-200 animate-pulse" />
-            </div>
-          </div>
-          <div className="h-48 rounded-xl bg-white border border-slate-200 animate-pulse" />
-        </div>
-      ) : (
-        <div className="space-y-6">
+      <div className="space-y-6">
           {/* TOP ROW: Score + Quick Scan (Left) & Uniform 4-Card KPI Grid (Right) */}
           <div className="grid lg:grid-cols-12 gap-5">
             {/* Left: Premium Score + 1-Click Quick Scan Card */}
@@ -635,7 +621,6 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
-      )}
     </DashboardLayout>
   );
 }

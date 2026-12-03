@@ -7,16 +7,16 @@ import ProtectedRoute from './components/ProtectedRoute';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import DashboardPage from './pages/DashboardPage';
+import ScanHistoryPage from './pages/ScanHistoryPage';
+import ReportsPage from './pages/ReportsPage';
+import ProfilePage from './pages/ProfilePage';
 
 const AuthCallbackPage = lazy(() => import('./pages/AuthCallbackPage'));
-const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const NewScanPage = lazy(() => import('./pages/NewScanPage'));
 const ScanProgressPage = lazy(() => import('./pages/ScanProgressPage'));
 const ScanResultsPage = lazy(() => import('./pages/ScanResultsPage'));
 const VulnerabilityDetailsPage = lazy(() => import('./pages/VulnerabilityDetailsPage'));
-const ScanHistoryPage = lazy(() => import('./pages/ScanHistoryPage'));
-const ReportsPage = lazy(() => import('./pages/ReportsPage'));
-const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
 const UpgradePage = lazy(() => import('./pages/UpgradePage'));
 

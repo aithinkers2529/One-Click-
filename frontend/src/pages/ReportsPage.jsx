@@ -133,12 +133,12 @@ export default function ReportsPage() {
         </select>
       </div>
 
-      {loading ? (
-        <div className="h-40 rounded-xl bg-white border border-slate-200 animate-pulse" />
-      ) : filteredReports.length === 0 ? (
+      {filteredReports.length === 0 ? (
         <div className="bg-white rounded-xl border border-slate-200 p-10 text-center">
           <FileText className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-          <div className="text-sm font-medium text-slate-900">No matching reports available</div>
+          <div className="text-sm font-medium text-slate-900">
+            {loading ? 'Syncing completed reports…' : 'No matching reports available'}
+          </div>
           <p className="text-xs text-slate-500 mt-1">
             Complete a URL or ZIP scan to generate downloadable PDF and JSON reports.
           </p>
