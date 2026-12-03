@@ -164,7 +164,7 @@ export default function ScanResultsPage() {
             {/* Release Readiness Gate Banner */}
             {verdict && (
               <div
-                className={`rounded-xl border p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 ${verdict.cls}`}
+                className={`rounded-xl border p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 animate-scale-in ${verdict.cls}`}
               >
                 <div className="flex items-start gap-3">
                   <verdict.Icon className="w-5 h-5 mt-0.5 shrink-0" />
@@ -187,7 +187,7 @@ export default function ScanResultsPage() {
 
             {/* Summary Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
-              <div className="col-span-2 lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 flex items-center justify-between">
+              <div className="col-span-2 lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 flex items-center justify-between card-interactive animate-fade-in-up">
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Security Score
@@ -214,8 +214,11 @@ export default function ScanResultsPage() {
                 { label: 'High', count: scan.severityCounts?.HIGH ?? 0, color: 'text-orange-600' },
                 { label: 'Medium', count: scan.severityCounts?.MEDIUM ?? 0, color: 'text-amber-600' },
                 { label: 'Low', count: scan.severityCounts?.LOW ?? 0, color: 'text-blue-600' },
-              ].map((box) => (
-                <div key={box.label} className="bg-white rounded-xl border border-slate-200 p-5">
+              ].map((box, idx) => (
+                <div
+                  key={box.label}
+                  className={`bg-white rounded-xl border border-slate-200 p-5 card-interactive animate-fade-in-up stagger-${idx + 1}`}
+                >
                   <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                     {box.label}
                   </div>

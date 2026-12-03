@@ -254,7 +254,7 @@ export default function DashboardPage() {
                   <button
                     type="submit"
                     disabled={quickSubmitting}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold disabled:opacity-50 transition-colors shrink-0"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold disabled:opacity-50 btn-premium shrink-0"
                   >
                     <Play className="w-3.5 h-3.5" />
                     <span>{quickSubmitting ? 'Starting...' : 'Scan'}</span>
@@ -367,8 +367,12 @@ export default function DashboardPage() {
                       </td>
                     </tr>
                   ) : (
-                    activity.recentScans.map((scan) => (
-                      <tr key={scan.id} className="hover:bg-slate-50/70">
+                    activity.recentScans.map((scan, idx) => (
+                      <tr
+                        key={scan.id}
+                        className="hover:bg-slate-50/80 transition-colors animate-slide-in"
+                        style={{ animationDelay: `${Math.min(idx * 45, 320)}ms` }}
+                      >
                         <td className="px-5 py-3.5 font-medium text-slate-900">
                           {scan.project?.projectName}
                           {scan.project?.targetUrl && (

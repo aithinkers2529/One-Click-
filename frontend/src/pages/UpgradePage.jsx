@@ -262,7 +262,7 @@ export default function UpgradePage() {
 
           {/* Plan Comparison */}
           <div className="grid md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-xl border border-slate-200 p-6 flex flex-col justify-between">
+            <div className="bg-white rounded-xl border border-slate-200 p-6 flex flex-col justify-between card-interactive animate-fade-in-up stagger-1">
               <div>
                 <div className="text-sm font-semibold text-slate-900">Free Starter</div>
                 <div className="mt-2 flex items-baseline gap-1">
@@ -289,7 +289,7 @@ export default function UpgradePage() {
               </div>
             </div>
 
-            <div className="bg-white rounded-xl border-2 border-blue-600 p-6 flex flex-col justify-between shadow-sm">
+            <div className="bg-white rounded-xl border-2 border-blue-600 p-6 flex flex-col justify-between shadow-sm card-interactive animate-fade-in-up stagger-2">
               <div>
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-semibold text-slate-900">Pro Security Plan</span>

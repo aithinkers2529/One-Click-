@@ -153,7 +153,11 @@ export default function ScanProgressPage() {
                 <div className="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-700 ease-out ${
-                      scan.status === 'FAILED' ? 'bg-red-500' : 'bg-blue-600'
+                      scan.status === 'FAILED'
+                        ? 'bg-red-500'
+                        : isTerminal
+                        ? 'bg-emerald-600'
+                        : 'animate-shimmer'
                     }`}
                     style={{ width: `${progressPct}%` }}
                   />

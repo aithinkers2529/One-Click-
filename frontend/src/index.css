@@ -9,13 +9,14 @@
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background-color: #f6f8fa;
     color: #0f172a;
+    -webkit-font-smoothing: antialiased;
   }
 }
 
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -26,7 +27,7 @@
 @keyframes slideInRight {
   from {
     opacity: 0;
-    transform: translateX(-8px);
+    transform: translateX(-10px);
   }
   to {
     opacity: 1;
@@ -34,12 +35,42 @@
   }
 }
 
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
 .animate-fade-in-up {
-  animation: fadeInUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-slide-in {
-  animation: slideInRight 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: slideInRight 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.9) 0%, rgba(59, 130, 246, 1) 50%, rgba(37, 99, 235, 0.9) 100%);
+  background-size: 200% 100%;
+  animation: shimmerSweep 2s linear infinite;
 }
 
 .delay-75 { animation-delay: 75ms; }
@@ -54,15 +85,30 @@
 .stagger-6 { animation-delay: 360ms; }
 
 .card-interactive {
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
     border-color 0.2s ease;
 }
 
 .card-interactive:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.1);
   border-color: #cbd5e1;
+}
+
+.btn-premium {
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.btn-premium:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.18);
+}
+
+.btn-premium:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
 }
 
 .bg-grid-subtle {
@@ -72,10 +118,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in-up,
-  .animate-slide-in {
+  .animate-slide-in,
+  .animate-scale-in,
+  .animate-shimmer {
     animation: none;
   }
-  .card-interactive:hover {
+  .card-interactive:hover,
+  .btn-premium:hover:not(:disabled) {
     transform: none;
   }
 }
