@@ -72,6 +72,20 @@ export default function UpgradePage() {
         theme: {
           color: '#0F172A',
         },
+        config: {
+          display: {
+            blocks: {
+              upi: {
+                name: 'Pay via UPI / QR Code',
+                instruments: [{ method: 'upi' }],
+              },
+            },
+            sequence: ['block.upi'],
+            preferences: {
+              show_default_blocks: true,
+            },
+          },
+        },
         handler: async (response) => {
           try {
             const verifyRes = await billingAPI.verifyRazorpayPayment(response);
