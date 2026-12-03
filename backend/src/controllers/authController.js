@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { z } = require('zod');
@@ -112,4 +113,129 @@ async function getProfile(req, res, next) {
   }
 }
 
-module.exports = { register, login, getProfile };
+function getGoogleStatus(_req, res) {
+  res.json({
+    success: true,
+    data: {
+      configured: Boolean(env.googleClientId && env.googleClientSecret),
+    },
+  });
+}
+
+function googleAuthRedirect(_req, res) {
+  if (!env.googleClientId || !env.googleClientSecret) {
+    const msg =
+      'Google OAuth is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to backend/.env.';
+    return res.redirect(`${env.frontendUrl}/login?oauth_error=${encodeURIComponent(msg)}`);
+  }
+
+  const state = jwt.sign({ nonce: crypto.randomBytes(16).toString('hex') }, env.jwtSecret, {
+    expiresIn: '10m',
+  });
+
+  const params = new URLSearchParams({
+    client_id: env.googleClientId,
+    redirect_uri: env.googleCallbackUrl,
+    response_type: 'code',
+    scope: 'openid email profile',
+    state,
+    prompt: 'select_account',
+  });
+
+  return res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+}
+
+async function googleAuthCallback(req, res) {
+  const { code, state, error: oauthErr } = req.query;
+
+  if (oauthErr) {
+    return res.redirect(
+      `${env.frontendUrl}/login?oauth_error=${encodeURIComponent(`Google sign-in cancelled: ${oauthErr}`)}`
+    );
+  }
+
+  if (!code || !state) {
+    return res.redirect(
+      `${env.frontendUrl}/login?oauth_error=${encodeURIComponent('Missing Google OAuth authorization code.')}`
+    );
+  }
+
+  try {
+    jwt.verify(String(state), env.jwtSecret);
+  } catch {
+    return res.redirect(
+      `${env.frontendUrl}/login?oauth_error=${encodeURIComponent('Invalid or expired OAuth state. Please try again.')}`
+    );
+  }
+
+  try {
+    const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code: String(code),
+        client_id: env.googleClientId,
+        client_secret: env.googleClientSecret,
+        redirect_uri: env.googleCallbackUrl,
+        grant_type: 'authorization_code',
+      }),
+    });
+
+    if (!tokenRes.ok) {
+      throw new Error('Failed to exchange Google authorization code.');
+    }
+
+    const tokenData = await tokenRes.json();
+    const userInfoRes = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` },
+    });
+
+    if (!userInfoRes.ok) {
+      throw new Error('Failed to retrieve Google user profile.');
+    }
+
+    const profile = await userInfoRes.json();
+    if (!profile.email || !profile.email_verified) {
+      throw new Error('Google account email is not verified.');
+    }
+
+    const email = profile.email.toLowerCase();
+    let user = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true, name: true, email: true, role: true, createdAt: true },
+    });
+
+    if (!user) {
+      const userCount = await prisma.user.count();
+      const role = userCount === 0 ? 'ADMIN' : 'USER';
+      const randomSecret = crypto.randomBytes(32).toString('hex');
+      const passwordHash = await bcrypt.hash(randomSecret, 12);
+
+      user = await prisma.user.create({
+        data: {
+          name: (profile.name || email.split('@')[0]).slice(0, 120),
+          email,
+          passwordHash,
+          role,
+        },
+        select: { id: true, name: true, email: true, role: true, createdAt: true },
+      });
+    }
+
+    const token = signToken(user);
+    return res.redirect(`${env.frontendUrl}/auth/callback?token=${encodeURIComponent(token)}`);
+  } catch (err) {
+    return res.redirect(
+      `${env.frontendUrl}/login?oauth_error=${encodeURIComponent(err.message || 'Google sign-in failed.')}`
+    );
+  }
+}
+
+module.exports = {
+  register,
+  login,
+  getProfile,
+  getGoogleStatus,
+  googleAuthRedirect,
+  googleAuthCallback,
+};

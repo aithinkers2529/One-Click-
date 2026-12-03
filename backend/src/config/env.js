@@ -19,6 +19,10 @@ const env = {
   aiApiKey: process.env.AI_API_KEY || '',
   aiApiBaseUrl: process.env.AI_API_BASE_URL || 'https://api.openai.com/v1',
   aiModel: process.env.AI_MODEL || 'gpt-4o-mini',
+  googleClientId: process.env.GOOGLE_CLIENT_ID || '',
+  googleClientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
+  googleCallbackUrl:
+    process.env.GOOGLE_CALLBACK_URL || 'http://localhost:5000/api/auth/google/callback',
 };
 
 module.exports = env;

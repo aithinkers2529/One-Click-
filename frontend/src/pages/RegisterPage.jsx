@@ -4,6 +4,7 @@ import { ShieldCheck, AlertCircle } from 'lucide-react';
 import { authAPI } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import { extractErrorMessage } from '../utils/formatters';
+import GoogleAuthButton from '../components/GoogleAuthButton';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -103,6 +104,14 @@ export default function RegisterPage() {
               {submitting ? 'Creating account...' : 'Create account'}
             </button>
           </form>
+
+          <div className="my-5 flex items-center gap-3">
+            <div className="flex-1 h-px bg-slate-200" />
+            <span className="text-xs uppercase tracking-wider text-slate-400">or</span>
+            <div className="flex-1 h-px bg-slate-200" />
+          </div>
+
+          <GoogleAuthButton />
 
           <p className="mt-6 text-center text-sm text-slate-600">
             Already registered?{' '}
