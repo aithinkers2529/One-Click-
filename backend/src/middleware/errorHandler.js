@@ -42,6 +42,22 @@ function errorHandler(err, req, res, _next) {
     });
   }
 
+  if (
+    err.name === 'PrismaClientInitializationError' ||
+    err.code === 'P1001' ||
+    (err.message && err.message.includes("Can't reach database server"))
+  ) {
+    logger.error('Database connection error', { path: req.originalUrl, error: err.message });
+    return res.status(503).json({
+      success: false,
+      error: {
+        message:
+          'Database connection unavailable. Please start MySQL (localhost:3306) or configure DATABASE_URL in backend/.env and run "npx prisma migrate deploy".',
+        code: 'DATABASE_UNAVAILABLE',
+      },
+    });
+  }
+
   const statusCode = err.statusCode || 500;
   const code = err.code || 'INTERNAL_ERROR';
 
