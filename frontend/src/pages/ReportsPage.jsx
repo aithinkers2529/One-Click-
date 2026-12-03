@@ -143,8 +143,12 @@ export default function ReportsPage() {
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredReports.map((scan) => (
-            <div key={scan.id} className="bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between">
+          {filteredReports.map((scan, idx) => (
+            <div
+              key={scan.id}
+              style={{ animationDelay: `${Math.min(idx * 55, 320)}ms` }}
+              className="card-interactive animate-fade-in-up bg-white rounded-xl border border-slate-200 p-5 flex flex-col justify-between"
+            >
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div className="font-semibold text-slate-900 truncate">{scan.project?.projectName}</div>
@@ -174,7 +178,7 @@ export default function ReportsPage() {
                 <button
                   onClick={() => handleDownloadPdf(scan.id)}
                   disabled={downloadingId === scan.id}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50"
+                  className="btn-premium flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 disabled:opacity-50"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>{downloadingId === scan.id ? 'Generating...' : 'PDF'}</span>

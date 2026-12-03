@@ -170,7 +170,7 @@ export default function NewScanPage() {
                 setMode('URL');
                 setError('');
               }}
-              className={`p-4 rounded-xl border text-left transition-all flex items-start gap-3 bg-white ${
+              className={`card-interactive p-4 rounded-xl border text-left transition-all flex items-start gap-3 bg-white ${
                 mode === 'URL'
                   ? 'border-blue-600 ring-2 ring-blue-100'
                   : 'border-slate-200 hover:border-slate-300'
@@ -197,7 +197,7 @@ export default function NewScanPage() {
                 setMode('ZIP');
                 setError('');
               }}
-              className={`p-4 rounded-xl border text-left transition-all flex items-start gap-3 bg-white ${
+              className={`card-interactive p-4 rounded-xl border text-left transition-all flex items-start gap-3 bg-white ${
                 mode === 'ZIP'
                   ? 'border-blue-600 ring-2 ring-blue-100'
                   : 'border-slate-200 hover:border-slate-300'
@@ -349,7 +349,7 @@ export default function NewScanPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 disabled:opacity-50 transition-colors"
+                className="btn-premium w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 disabled:opacity-50 transition-colors"
               >
                 <Play className="w-4 h-4" />
                 <span>{submitting ? 'Starting Security Scan...' : 'Start One-Click Security Scan'}</span>

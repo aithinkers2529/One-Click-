@@ -117,7 +117,7 @@ export default function ScanHistoryPage() {
           </button>
           <Link
             to="/scans/new"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0F172A] text-white text-sm font-semibold hover:bg-slate-800"
+            className="btn-premium inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0F172A] text-white text-sm font-semibold hover:bg-slate-800"
           >
             <Plus className="w-4 h-4" />
             <span>New Scan</span>
@@ -133,21 +133,21 @@ export default function ScanHistoryPage() {
 
       {/* Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
-        <div className="bg-white rounded-xl border border-slate-200 p-4">
+        <div className="card-interactive animate-fade-in-up stagger-1 bg-white rounded-xl border border-slate-200 p-4">
           <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Scans</div>
           <div className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">{stats.total}</div>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-4">
+        <div className="card-interactive animate-fade-in-up stagger-2 bg-white rounded-xl border border-slate-200 p-4">
           <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Average Score</div>
           <div className={`text-2xl font-bold mt-1 tabular-nums ${getScoreColor(stats.avgScore)}`}>
             {stats.avgScore !== null ? `${stats.avgScore}/100` : '—'}
           </div>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-4">
+        <div className="card-interactive animate-fade-in-up stagger-3 bg-white rounded-xl border border-slate-200 p-4">
           <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Completed</div>
           <div className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">{stats.completed}</div>
         </div>
-        <div className="bg-white rounded-xl border border-slate-200 p-4">
+        <div className="card-interactive animate-fade-in-up stagger-4 bg-white rounded-xl border border-slate-200 p-4">
           <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">Failed</div>
           <div className="text-2xl font-bold text-slate-900 mt-1 tabular-nums">{stats.failed}</div>
         </div>
@@ -216,8 +216,12 @@ export default function ScanHistoryPage() {
                   </td>
                 </tr>
               ) : (
-                filteredScans.map((scan) => (
-                  <tr key={scan.id} className="hover:bg-slate-50/70">
+                filteredScans.map((scan, idx) => (
+                  <tr
+                    key={scan.id}
+                    style={{ animationDelay: `${Math.min(idx * 45, 300)}ms` }}
+                    className="animate-slide-in hover:bg-slate-50/80 transition-colors"
+                  >
                     <td className="px-5 py-3.5 font-medium text-slate-900">
                       {scan.project?.projectName}
                       {scan.project?.targetUrl && (
