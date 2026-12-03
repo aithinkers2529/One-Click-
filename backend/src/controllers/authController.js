@@ -22,6 +22,20 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
+const updateProfileSchema = z.object({
+  name: z.string().trim().min(2, 'Name must be at least 2 characters').max(120),
+});
+
+const changePasswordSchema = z.object({
+  currentPassword: z.string().optional(),
+  newPassword: z
+    .string()
+    .min(8, 'New password must be at least 8 characters')
+    .max(128)
+    .regex(/[A-Z]/, 'New password must contain at least one uppercase letter')
+    .regex(/[0-9]/, 'New password must contain at least one number'),
+});
+
 function signToken(user) {
   return jwt.sign({ userId: user.id, role: user.role }, env.jwtSecret, {
     expiresIn: env.jwtExpiresIn,
@@ -108,6 +122,47 @@ async function getProfile(req, res, next) {
         stats: { projectCount, scanCount },
       },
     });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function updateProfile(req, res, next) {
+  try {
+    const data = updateProfileSchema.parse(req.body);
+    const updated = await prisma.user.update({
+      where: { id: req.user.id },
+      data: { name: data.name },
+      select: { id: true, name: true, email: true, role: true, createdAt: true },
+    });
+    res.json({ success: true, data: { user: updated } });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function changePassword(req, res, next) {
+  try {
+    const data = changePasswordSchema.parse(req.body);
+    const userRecord = await prisma.user.findUnique({ where: { id: req.user.id } });
+    if (!userRecord) {
+      throw new AppError('User not found.', 404, 'NOT_FOUND');
+    }
+
+    if (data.currentPassword) {
+      const valid = await bcrypt.compare(data.currentPassword, userRecord.passwordHash);
+      if (!valid) {
+        throw new AppError('Current password is incorrect.', 400, 'INVALID_PASSWORD');
+      }
+    }
+
+    const passwordHash = await bcrypt.hash(data.newPassword, 12);
+    await prisma.user.update({
+      where: { id: req.user.id },
+      data: { passwordHash },
+    });
+
+    res.json({ success: true, data: { message: 'Password updated successfully.' } });
   } catch (err) {
     next(err);
   }
@@ -240,6 +295,8 @@ module.exports = {
   register,
   login,
   getProfile,
+  updateProfile,
+  changePassword,
   getGoogleStatus,
   googleAuthRedirect,
   googleAuthCallback,

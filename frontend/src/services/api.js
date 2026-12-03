@@ -34,6 +34,8 @@ export const authAPI = {
   register: (payload) => api.post('/auth/register', payload),
   login: (payload) => api.post('/auth/login', payload),
   profile: () => api.get('/auth/profile'),
+  updateProfile: (payload) => api.patch('/auth/profile', payload),
+  changePassword: (payload) => api.patch('/auth/password', payload),
 };
 
 export const dashboardAPI = {
