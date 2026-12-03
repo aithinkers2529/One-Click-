@@ -57,7 +57,7 @@ async function createCashfreeOrder(req, res, next) {
     const origin =
       req.headers.origin || process.env.FRONTEND_URL || 'https://one-click-security-scanner.vercel.app';
     const orderId = `cf_${req.user.id.replace(/[^a-zA-Z0-9]/g, '').slice(0, 12)}_${Date.now()}`;
-    const amountInr = parseFloat(process.env.CASHFREE_PRO_AMOUNT_INR || '9');
+    const amountInr = parseFloat(process.env.CASHFREE_PRO_AMOUNT_INR || '1');
 
     const cfRes = await fetch(`${cf.baseUrl}/orders`, {
       method: 'POST',
@@ -213,7 +213,7 @@ async function createRazorpayOrder(req, res, next) {
     }
 
     const auth = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
-    const amountPaise = parseInt(process.env.RAZORPAY_PRO_AMOUNT_PAISE || '900', 10);
+    const amountPaise = parseInt(process.env.RAZORPAY_PRO_AMOUNT_PAISE || '100', 10);
 
     const rzRes = await fetch('https://api.razorpay.com/v1/orders', {
       method: 'POST',
