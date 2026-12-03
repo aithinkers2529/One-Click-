@@ -1,6 +1,18 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Download, Info, ArrowUpRight, ShieldAlert, Search, FileJson } from 'lucide-react';
+import {
+  Download,
+  Info,
+  ArrowUpRight,
+  ShieldAlert,
+  Search,
+  FileJson,
+  ShieldCheck,
+  XCircle,
+  AlertTriangle,
+  Copy,
+  Check,
+} from 'lucide-react';
 import DashboardLayout from '../layouts/DashboardLayout';
 import SeverityBadge from '../components/SeverityBadge';
 import StatusBadge from '../components/StatusBadge';
@@ -14,6 +26,7 @@ export default function ScanResultsPage() {
   const [scan, setScan] = useState(null);
   const [filter, setFilter] = useState('ALL');
   const [search, setSearch] = useState('');
+  const [copiedGate, setCopiedGate] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -71,6 +84,46 @@ export default function ScanResultsPage() {
     return matchesSeverity && matchesQuery;
   });
 
+  const getReleaseVerdict = () => {
+    if (!scan) return null;
+    const crit = scan.severityCounts?.CRITICAL ?? 0;
+    const high = scan.severityCounts?.HIGH ?? 0;
+    const score = scan.securityScore ?? 0;
+
+    if (crit > 0 || score < 50) {
+      return {
+        label: 'BLOCK DEPLOYMENT',
+        desc: `${crit} Critical issue(s) or score below 50. Resolve critical findings before releasing.`,
+        cls: 'bg-red-50 border-red-200 text-red-800',
+        Icon: XCircle,
+      };
+    }
+    if (high > 0 || score < 80) {
+      return {
+        label: 'DEPLOY WITH CAUTION',
+        desc: `${high} High issue(s) or score below 80. Review and schedule remediation.`,
+        cls: 'bg-amber-50 border-amber-200 text-amber-800',
+        Icon: AlertTriangle,
+      };
+    }
+    return {
+      label: 'READY TO DEPLOY',
+      desc: 'No Critical or High issues detected by automated pre-deployment checks.',
+      cls: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+      Icon: ShieldCheck,
+    };
+  };
+
+  const verdict = getReleaseVerdict();
+
+  const handleCopyGate = () => {
+    if (!scan || !verdict) return;
+    const summary = `### Pre-Deployment Security Gate: ${verdict.label}\n- Project: ${scan.project?.projectName}\n- Score: ${scan.securityScore}/100 (${scan.overallRisk} Risk)\n- Findings: ${scan.severityCounts?.CRITICAL ?? 0} Critical, ${scan.severityCounts?.HIGH ?? 0} High, ${scan.severityCounts?.MEDIUM ?? 0} Medium, ${scan.severityCounts?.LOW ?? 0} Low`;
+    navigator.clipboard.writeText(summary);
+    setCopiedGate(true);
+    setTimeout(() => setCopiedGate(false), 1800);
+  };
+
   return (
     <DashboardLayout
       title={scan ? `Results: ${scan.project?.projectName}` : 'Scan Results'}
@@ -108,6 +161,30 @@ export default function ScanResultsPage() {
       ) : (
         scan && (
           <div className="space-y-6">
+            {/* Release Readiness Gate Banner */}
+            {verdict && (
+              <div
+                className={`rounded-xl border p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 ${verdict.cls}`}
+              >
+                <div className="flex items-start gap-3">
+                  <verdict.Icon className="w-5 h-5 mt-0.5 shrink-0" />
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-wider">
+                      Pre-Deployment Gate: {verdict.label}
+                    </div>
+                    <p className="text-xs sm:text-sm mt-0.5 opacity-90">{verdict.desc}</p>
+                  </div>
+                </div>
+                <button
+                  onClick={handleCopyGate}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/90 border border-current/20 text-xs font-semibold hover:bg-white transition-colors"
+                >
+                  {copiedGate ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedGate ? 'Copied PR Summary' : 'Copy PR Gate Summary'}</span>
+                </button>
+              </div>
+            )}
+
             {/* Summary Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
               <div className="col-span-2 lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 flex items-center justify-between">

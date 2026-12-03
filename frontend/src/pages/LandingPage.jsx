@@ -175,6 +175,54 @@ export default function LandingPage() {
             );
           })}
         </div>
+
+        {/* Comparison Matrix */}
+        <div className="mt-14 bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="px-6 py-5 border-b border-slate-200">
+            <h3 className="text-lg font-bold text-slate-900">Why One-Click Pre-Deployment Scanner?</h3>
+            <p className="text-sm text-slate-600 mt-0.5">
+              Replaces fragmented single-purpose tools with one unified release gate.
+            </p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                <tr>
+                  <th className="px-6 py-3 font-medium">Capability</th>
+                  <th className="px-6 py-3 font-medium">SSL-Only Checkers</th>
+                  <th className="px-6 py-3 font-medium">Repo-Only Scanners</th>
+                  <th className="px-6 py-3 font-medium text-blue-700">Pre-Deploy Scanner</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td className="px-6 py-3 font-medium text-slate-900">Live URL + SSL + Security Headers</td>
+                  <td className="px-6 py-3">Partial (SSL only)</td>
+                  <td className="px-6 py-3 text-slate-400">No</td>
+                  <td className="px-6 py-3 font-semibold text-emerald-700">Yes (All 3 engines)</td>
+                </tr>
+                <tr>
+                  <td className="px-6 py-3 font-medium text-slate-900">Source ZIP Secret &amp; CVE Scan</td>
+                  <td className="px-6 py-3 text-slate-400">No</td>
+                  <td className="px-6 py-3">Yes</td>
+                  <td className="px-6 py-3 font-semibold text-emerald-700">Yes (Gitleaks + OSV)</td>
+                </tr>
+                <tr>
+                  <td className="px-6 py-3 font-medium text-slate-900">SSRF &amp; Zip-Slip Self-Protection</td>
+                  <td className="px-6 py-3 text-slate-400">N/A</td>
+                  <td className="px-6 py-3 text-slate-400">Varies</td>
+                  <td className="px-6 py-3 font-semibold text-emerald-700">Built-in &amp; Tested</td>
+                </tr>
+                <tr>
+                  <td className="px-6 py-3 font-medium text-slate-900">Release Gate Verdict + Fix Snippets + PDF</td>
+                  <td className="px-6 py-3 text-slate-400">No</td>
+                  <td className="px-6 py-3 text-slate-400">No</td>
+                  <td className="px-6 py-3 font-semibold text-emerald-700">Included</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <footer className="border-t border-slate-200 py-8 text-center text-xs text-slate-500">
