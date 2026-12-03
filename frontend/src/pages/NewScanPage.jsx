@@ -297,15 +297,28 @@ export default function NewScanPage() {
           </div>
 
           <div className="bg-white rounded-xl border border-slate-200 p-5">
-            <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 mb-2">
+            <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 mb-3">
               <ShieldCheck className="w-4 h-4 text-blue-600" />
               <span>Scoring &amp; Safety Guardrails</span>
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Scores start at <strong>100</strong> and deduct per unique finding: Critical (-25), High (-15),
-              Medium (-8), Low (-3). Uploaded archives are never executed and are deleted immediately after
-              scanning.
-            </p>
+            <ul className="space-y-2 text-xs text-slate-600">
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
+                <span>Base score starts at <strong>100</strong></span>
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
+                <span>Deductions: Critical (-25), High (-15), Med (-8), Low (-3)</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
+                <span>Uploaded source code is never executed</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
+                <span>Temporary ZIP files are auto-deleted after scan</span>
+              </li>
+            </ul>
           </div>
         </div>
       </div>

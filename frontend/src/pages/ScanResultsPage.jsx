@@ -228,9 +228,14 @@ export default function ScanResultsPage() {
             <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-200 text-xs sm:text-sm text-slate-700 flex items-start gap-3">
               <Info className="w-4 h-4 text-blue-600 mt-0.5 shrink-0" />
               <div>
-                <span className="font-semibold text-slate-900">Scoring Scope & Limitations: </span>
-                {(scan.scoringLimitations || [])[0] ||
-                  'This automated score reflects pre-deployment checks only and is not proof that the application is completely secure.'}
+                <div className="font-semibold text-slate-900 mb-1">Scoring Scope &amp; Limitations</div>
+                <ul className="space-y-1 text-xs text-slate-700 list-disc list-inside">
+                  {(scan.scoringLimitations || [
+                    'Automated pre-deployment checks only; not proof of complete security.',
+                  ]).map((lim) => (
+                    <li key={lim}>{lim}</li>
+                  ))}
+                </ul>
               </div>
             </div>
 
