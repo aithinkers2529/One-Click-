@@ -1,9 +1,12 @@
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 const PDFDocument = require('pdfkit');
 const { SCORING_LIMITATIONS } = require('./scanners/riskAnalysisEngine');
 
-const reportsDir = path.resolve(__dirname, '../../reports');
+const reportsDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'secscan-reports')
+  : path.resolve(__dirname, '../../reports');
 fs.mkdirSync(reportsDir, { recursive: true });
 
 const SEVERITY_COLORS = {

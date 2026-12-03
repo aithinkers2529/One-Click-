@@ -19,6 +19,9 @@ backend/uploads/*
 backend/reports/*
 !backend/reports/.gitkeep
 
+# Vercel
+.vercel
+
 # Logs & OS files
 *.log
 npm-debug.log*

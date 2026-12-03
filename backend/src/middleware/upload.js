@@ -1,11 +1,14 @@
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 const multer = require('multer');
 const { v4: uuidv4 } = require('uuid');
 const env = require('../config/env');
 const { AppError } = require('./errorHandler');
 
-const uploadDir = path.resolve(__dirname, '../../uploads');
+const uploadDir = process.env.VERCEL
+  ? path.join(os.tmpdir(), 'secscan-uploads')
+  : path.resolve(__dirname, '../../uploads');
 fs.mkdirSync(uploadDir, { recursive: true });
 
 const storage = multer.diskStorage({
