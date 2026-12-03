@@ -1,0 +1,133 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum ScanType {
+  URL
+  ZIP
+}
+
+enum ScanStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  COMPLETED_WITH_WARNINGS
+  FAILED
+}
+
+enum Severity {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+  INFORMATIONAL
+}
+
+enum RiskLevel {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+  MINIMAL
+}
+
+model User {
+  id           String    @id @default(uuid())
+  name         String    @db.VarChar(120)
+  email        String    @unique @db.VarChar(255)
+  passwordHash String    @db.VarChar(255)
+  role         UserRole  @default(USER)
+  createdAt    DateTime  @default(now())
+
+  projects     Project[]
+
+  @@index([role])
+}
+
+model Project {
+  id          String   @id @default(uuid())
+  userId      String
+  projectName String   @db.VarChar(150)
+  targetUrl   String?  @db.VarChar(2048)
+  createdAt   DateTime @default(now())
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scans       Scan[]
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model Scan {
+  id            String     @id @default(uuid())
+  projectId     String
+  scanType      ScanType
+  status        ScanStatus @default(PENDING)
+  securityScore Int?
+  overallRisk   RiskLevel?
+  startedAt     DateTime   @default(now())
+  completedAt   DateTime?
+
+  project         Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  vulnerabilities Vulnerability[]
+  reports         ScanReport[]
+  logs            ScanLog[]
+
+  @@index([projectId])
+  @@index([status])
+  @@index([startedAt])
+}
+
+model Vulnerability {
+  id               String   @id @default(uuid())
+  scanId           String
+  title            String   @db.VarChar(255)
+  description      String   @db.Text
+  category         String   @db.VarChar(100)
+  severity         Severity
+  evidence         String   @db.Text
+  affectedResource String   @db.VarChar(1024)
+  recommendation   String   @db.Text
+  scannerName      String   @db.VarChar(100)
+  createdAt        DateTime @default(now())
+
+  scan             Scan     @relation(fields: [scanId], references: [id], onDelete: Cascade)
+
+  @@index([scanId])
+  @@index([severity])
+  @@index([category])
+}
+
+model ScanReport {
+  id         String   @id @default(uuid())
+  scanId     String
+  reportPath String   @db.VarChar(512)
+  createdAt  DateTime @default(now())
+
+  scan       Scan     @relation(fields: [scanId], references: [id], onDelete: Cascade)
+
+  @@index([scanId])
+}
+
+model ScanLog {
+  id        String   @id @default(uuid())
+  scanId    String
+  message   String   @db.Text
+  status    String   @db.VarChar(50)
+  createdAt DateTime @default(now())
+
+  scan      Scan     @relation(fields: [scanId], references: [id], onDelete: Cascade)
+
+  @@index([scanId])
+  @@index([createdAt])
+}
