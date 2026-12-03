@@ -1,0 +1,185 @@
+import { Link } from 'react-router-dom';
+import {
+  ShieldCheck,
+  Globe,
+  FileArchive,
+  Lock,
+  FileText,
+  ArrowRight,
+  CheckCircle2,
+  Terminal,
+} from 'lucide-react';
+import { useAuth } from '../hooks/useAuth';
+
+export default function LandingPage() {
+  const { user } = useAuth();
+
+  return (
+    <div className="min-h-screen bg-white text-slate-900">
+      {/* Top Navbar */}
+      <header className="border-b border-slate-200 bg-white/95 backdrop-blur sticky top-0 z-30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-lg bg-slate-900 text-white">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="font-semibold text-slate-900 text-sm sm:text-base">
+                One-Click Pre-Deployment Security Scanner
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {user ? (
+              <Link
+                to="/dashboard"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition-colors"
+              >
+                Open Dashboard
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/register"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors"
+                >
+                  Get Started
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Hero Section */}
+      <section className="bg-slate-50 border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-16 sm:py-24 grid lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold mb-6">
+              <Terminal className="w-3.5 h-3.5" />
+              <span>Scan. Secure. Deploy.</span>
+            </div>
+            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
+              Catch security weaknesses before your code goes live.
+            </h1>
+            <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+              An automated pre-deployment security analysis platform for developers. Inspect authorized URLs for
+              SSL/TLS and security headers, or scan source-code ZIP archives for exposed secrets and vulnerable
+              dependencies—with transparent scoring and PDF assessment reports.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <Link
+                to={user ? '/scans/new' : '/register'}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors"
+              >
+                Start a Security Scan
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/login"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition-colors"
+              >
+                Sign in to Workspace
+              </Link>
+            </div>
+          </div>
+
+          {/* Product Preview Card */}
+          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Pre-Deployment Check
+                </div>
+                <div className="text-base font-semibold text-slate-900 mt-0.5">
+                  Automated Verification Pipeline
+                </div>
+              </div>
+              <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+                SSRF & Zip-Slip Protected
+              </span>
+            </div>
+            <div className="space-y-3">
+              {[
+                { label: 'HTTPS Availability & Redirect Enforcement', tool: 'WebsiteScanner' },
+                { label: 'TLS Certificate Validity, Expiry & Protocol', tool: 'SSLScanner' },
+                { label: 'HSTS, CSP, X-Frame-Options & Cookie Flags', tool: 'SecurityHeaderScanner' },
+                { label: 'Hardcoded API Keys, Tokens & DB Credentials', tool: 'SecretScanner / Gitleaks' },
+                { label: 'Package Vulnerabilities (npm & PyPI)', tool: 'DependencyScanner / OSV' },
+              ].map((row) => (
+                <div
+                  key={row.label}
+                  className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-200/70"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span className="text-sm font-medium text-slate-800">{row.label}</span>
+                  </div>
+                  <span className="text-xs font-mono text-slate-500 hidden sm:inline">{row.tool}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Capabilities Grid */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-8 py-16">
+        <div className="mb-10">
+          <h2 className="text-2xl font-bold text-slate-900">Built for practical pre-deployment security</h2>
+          <p className="text-slate-600 mt-1">
+            Every finding includes severity classification, concrete evidence, and actionable remediation steps.
+          </p>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {[
+            {
+              icon: Globe,
+              title: 'Authorized URL Scanning',
+              desc: 'Verify HTTPS, TLS certificate expiration, HSTS, CSP, and response headers with strict SSRF defense.',
+            },
+            {
+              icon: FileArchive,
+              title: 'Safe Source ZIP Analysis',
+              desc: 'Path-traversal-safe extraction detects exposed secrets and vulnerable dependencies without executing code.',
+            },
+            {
+              icon: Lock,
+              title: 'Transparent 0–100 Scoring',
+              desc: 'Clear severity deductions across Critical, High, Medium, and Low findings with documented scope limits.',
+            },
+            {
+              icon: FileText,
+              title: 'PDF Security Reports',
+              desc: 'Download formatted assessment reports with executive summaries, evidence, and remediation guidance.',
+            },
+          ].map((card) => {
+            const Icon = card.icon;
+            return (
+              <div key={card.title} className="p-6 rounded-xl border border-slate-200 bg-white">
+                <div className="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
+                  <Icon className="w-5 h-5" />
+                </div>
+                <h3 className="text-base font-semibold text-slate-900">{card.title}</h3>
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed">{card.desc}</p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      <footer className="border-t border-slate-200 py-8 text-center text-xs text-slate-500">
+        One-Click Pre-Deployment Security Scanner — Scan. Secure. Deploy. Only scan systems you are authorized to test.
+      </footer>
+    </div>
+  );
+}
