@@ -225,9 +225,14 @@ async function googleAuthCallback(req, res) {
     const token = signToken(user);
     return res.redirect(`${env.frontendUrl}/auth/callback?token=${encodeURIComponent(token)}`);
   } catch (err) {
-    return res.redirect(
-      `${env.frontendUrl}/login?oauth_error=${encodeURIComponent(err.message || 'Google sign-in failed.')}`
-    );
+    const isDbError =
+      err?.name === 'PrismaClientInitializationError' ||
+      err?.code === 'P1001' ||
+      (err?.message && err.message.includes("Can't reach database server"));
+    const safeMsg = isDbError
+      ? 'Database connection unavailable. Please use the IPv4 Session Pooler URL from Supabase Dashboard in backend/.env.'
+      : err.message || 'Google sign-in failed.';
+    return res.redirect(`${env.frontendUrl}/login?oauth_error=${encodeURIComponent(safeMsg)}`);
   }
 }
 
