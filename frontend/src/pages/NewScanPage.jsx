@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import JSZip from 'jszip';
 import {
   Globe,
   FileArchive,
@@ -15,6 +16,52 @@ import {
 import DashboardLayout from '../layouts/DashboardLayout';
 import { scansAPI, billingAPI } from '../services/api';
 import { extractErrorMessage } from '../utils/formatters';
+
+const SKIP_DIRS = ['node_modules/', '.git/', 'dist/', 'build/', '.next/', 'coverage/', '__pycache__/', '.venv/'];
+const SKIP_EXTS = [
+  '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.pdf', '.zip', '.tar', '.gz',
+  '.exe', '.dll', '.so', '.dylib', '.woff', '.woff2', '.ttf', '.eot', '.mp4', '.mp3', '.mov', '.avi',
+];
+
+async function prepareScannableZip(file) {
+  // Under 3.8 MB uploads directly with no repacking
+  if (file.size <= 3.8 * 1024 * 1024) {
+    return file;
+  }
+
+  const srcZip = await JSZip.loadAsync(file);
+  const outZip = new JSZip();
+  let kept = 0;
+
+  const entries = Object.values(srcZip.files);
+  for (const entry of entries) {
+    if (entry.dir) continue;
+    const normalized = entry.name.replace(/\\/g, '/');
+    const lower = normalized.toLowerCase();
+
+    if (SKIP_DIRS.some((d) => lower.includes(`/${d}`) || lower.startsWith(d))) continue;
+    if (SKIP_EXTS.some((ext) => lower.endsWith(ext))) continue;
+
+    const data = await entry.async('uint8array');
+    if (data.byteLength > 1024 * 1024) continue; // Skip >1MB non-source blobs
+
+    outZip.file(normalized, data);
+    kept += 1;
+    if (kept >= 2000) break;
+  }
+
+  if (kept === 0) {
+    throw new Error('No scannable source files or dependency manifests found inside this ZIP.');
+  }
+
+  const blob = await outZip.generateAsync({
+    type: 'blob',
+    compression: 'DEFLATE',
+    compressionOptions: { level: 6 },
+  });
+
+  return new File([blob], file.name, { type: 'application/zip' });
+}
 
 const URL_PRESETS = [
   { label: 'example.com', projectName: 'Example Demo Target', url: 'https://example.com' },
@@ -76,10 +123,11 @@ export default function NewScanPage() {
           setSubmitting(false);
           return;
         }
+        const preparedZip = await prepareScannableZip(zipFile);
         const formData = new FormData();
         formData.append('projectName', projectName.trim());
         formData.append('authorized', 'true');
-        formData.append('file', zipFile);
+        formData.append('file', preparedZip);
         res = await scansAPI.startZip(formData);
       }
 
