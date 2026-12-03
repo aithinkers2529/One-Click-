@@ -11,6 +11,7 @@ const scanRoutes = require('./routes/scanRoutes');
 const vulnerabilityRoutes = require('./routes/vulnerabilityRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const billingRoutes = require('./routes/billingRoutes');
 
 const app = express();
 
@@ -45,6 +46,7 @@ app.use('/api/scans', scanRoutes);
 app.use('/api/vulnerabilities', vulnerabilityRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/billing', billingRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

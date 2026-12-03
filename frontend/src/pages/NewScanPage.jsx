@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import {
   Globe,
   FileArchive,
@@ -10,9 +10,10 @@ import {
   CheckCircle2,
   ShieldCheck,
   Sparkles,
+  CreditCard,
 } from 'lucide-react';
 import DashboardLayout from '../layouts/DashboardLayout';
-import { scansAPI } from '../services/api';
+import { scansAPI, billingAPI } from '../services/api';
 import { extractErrorMessage } from '../utils/formatters';
 
 const URL_PRESETS = [
@@ -31,6 +32,11 @@ export default function NewScanPage() {
   const [authorized, setAuthorized] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [billing, setBilling] = useState(null);
+
+  useEffect(() => {
+    billingAPI.status().then((res) => setBilling(res.data.data)).catch(() => {});
+  }, []);
 
   const applyPreset = (preset) => {
     setMode('URL');
@@ -166,6 +172,30 @@ export default function NewScanPage() {
           </div>
 
           <div className="bg-white rounded-xl border border-slate-200 p-6">
+            {billing && billing.plan === 'FREE' && billing.scansRemaining === 0 && (
+              <div className="mb-5 p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+                <div className="text-xs sm:text-sm text-amber-900">
+                  <strong>Free Limit Reached (2/2 scans used).</strong> Upgrade to Pro to run more scans.
+                </div>
+                <Link
+                  to="/upgrade"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+                >
+                  <CreditCard className="w-3.5 h-3.5" />
+                  <span>Upgrade &amp; Pay</span>
+                </Link>
+              </div>
+            )}
+            {billing && billing.plan === 'FREE' && billing.scansRemaining > 0 && (
+              <div className="mb-4 px-3.5 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center justify-between">
+                <span>
+                  Free Plan: <strong>{billing.scansRemaining}</strong> of {billing.freeScanLimit} free scans remaining
+                </span>
+                <Link to="/upgrade" className="font-semibold text-blue-600 hover:underline">
+                  Upgrade to Pro
+                </Link>
+              </div>
+            )}
             {error && (
               <div className="mb-5 p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm flex items-start gap-2">
                 <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />

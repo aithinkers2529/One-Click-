@@ -75,4 +75,10 @@ export const adminAPI = {
   systemStatus: () => api.get('/admin/system-status'),
 };
 
+export const billingAPI = {
+  status: () => api.get('/billing/status'),
+  checkout: () => api.post('/billing/checkout'),
+  activateDemo: () => api.post('/billing/activate-demo'),
+};
+
 export default api;

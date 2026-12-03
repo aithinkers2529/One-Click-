@@ -12,6 +12,11 @@ enum UserRole {
   ADMIN
 }
 
+enum PlanTier {
+  FREE
+  PRO
+}
+
 enum ScanType {
   URL
   ZIP
@@ -47,6 +52,7 @@ model User {
   email        String    @unique @db.VarChar(255)
   passwordHash String    @db.VarChar(255)
   role         UserRole  @default(USER)
+  plan         PlanTier  @default(FREE)
   createdAt    DateTime  @default(now())
 
   projects     Project[]

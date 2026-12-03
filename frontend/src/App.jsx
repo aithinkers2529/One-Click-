@@ -15,6 +15,7 @@ import ScanHistoryPage from './pages/ScanHistoryPage';
 import ReportsPage from './pages/ReportsPage';
 import ProfilePage from './pages/ProfilePage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import UpgradePage from './pages/UpgradePage';
 
 export default function App() {
   return (
@@ -87,6 +88,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/upgrade"
+            element={
+              <ProtectedRoute>
+                <UpgradePage />
               </ProtectedRoute>
             }
           />

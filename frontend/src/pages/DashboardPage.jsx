@@ -182,8 +182,16 @@ export default function DashboardPage() {
       }
     >
       {error && (
-        <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
-          {error}
+        <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm flex flex-wrap items-center justify-between gap-3">
+          <span>{error}</span>
+          {error.toLowerCase().includes('upgrade') && (
+            <Link
+              to="/upgrade"
+              className="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+            >
+              Upgrade to Pro →
+            </Link>
+          )}
         </div>
       )}
 
@@ -222,9 +230,16 @@ export default function DashboardPage() {
               {/* High-Contrast Quick URL Scan Bar */}
               <form onSubmit={handleQuickScan} className="mt-4 pt-4 border-t border-slate-200 space-y-2.5">
                 {quickError && (
-                  <div className="text-xs text-red-600 flex items-center gap-1.5">
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                    <span>{quickError}</span>
+                  <div className="text-xs text-red-600 flex flex-wrap items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5">
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{quickError}</span>
+                    </span>
+                    {quickError.toLowerCase().includes('upgrade') && (
+                      <Link to="/upgrade" className="font-semibold text-blue-600 hover:underline">
+                        Pay &amp; Upgrade →
+                      </Link>
+                    )}
                   </div>
                 )}
                 <div className="flex gap-2">

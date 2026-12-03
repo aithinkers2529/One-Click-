@@ -26,7 +26,7 @@ async function authenticate(req, res, next) {
     const payload = jwt.verify(token, env.jwtSecret);
     const user = await prisma.user.findUnique({
       where: { id: payload.userId },
-      select: { id: true, name: true, email: true, role: true, createdAt: true },
+      select: { id: true, name: true, email: true, role: true, plan: true, createdAt: true },
     });
 
     if (!user) {

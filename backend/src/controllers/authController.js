@@ -64,7 +64,7 @@ async function register(req, res, next) {
         passwordHash,
         role,
       },
-      select: { id: true, name: true, email: true, role: true, createdAt: true },
+      select: { id: true, name: true, email: true, role: true, plan: true, createdAt: true },
     });
 
     const token = signToken(user);
@@ -97,6 +97,7 @@ async function login(req, res, next) {
       name: userRecord.name,
       email: userRecord.email,
       role: userRecord.role,
+      plan: userRecord.plan,
       createdAt: userRecord.createdAt,
     };
     const token = signToken(user);
@@ -133,7 +134,7 @@ async function updateProfile(req, res, next) {
     const updated = await prisma.user.update({
       where: { id: req.user.id },
       data: { name: data.name },
-      select: { id: true, name: true, email: true, role: true, createdAt: true },
+      select: { id: true, name: true, email: true, role: true, plan: true, createdAt: true },
     });
     res.json({ success: true, data: { user: updated } });
   } catch (err) {
@@ -257,7 +258,7 @@ async function googleAuthCallback(req, res) {
     const email = profile.email.toLowerCase();
     let user = await prisma.user.findUnique({
       where: { email },
-      select: { id: true, name: true, email: true, role: true, createdAt: true },
+      select: { id: true, name: true, email: true, role: true, plan: true, createdAt: true },
     });
 
     if (!user) {

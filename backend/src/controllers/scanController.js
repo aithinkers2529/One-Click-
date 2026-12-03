@@ -16,8 +16,27 @@ const urlScanSchema = z.object({
     .refine((val) => val === true, 'You must confirm authorization to scan the target URL.'),
 });
 
+const FREE_SCAN_LIMIT = 2;
+
+async function enforceScanQuota(user) {
+  if (user.role === 'ADMIN' || user.plan === 'PRO') {
+    return;
+  }
+  const usedScans = await prisma.scan.count({
+    where: { project: { userId: user.id } },
+  });
+  if (usedScans >= FREE_SCAN_LIMIT) {
+    throw new AppError(
+      `Free plan limit reached (${usedScans}/${FREE_SCAN_LIMIT} scans used). Please upgrade to Pro to continue scanning.`,
+      402,
+      'FREE_LIMIT_REACHED'
+    );
+  }
+}
+
 async function startUrlScan(req, res, next) {
   try {
+    await enforceScanQuota(req.user);
     const data = urlScanSchema.parse(req.body);
 
     // Validate SSRF & DNS before creating the scan
@@ -68,6 +87,13 @@ async function startUrlScan(req, res, next) {
 
 async function startZipScan(req, res, next) {
   try {
+    try {
+      await enforceScanQuota(req.user);
+    } catch (quotaErr) {
+      if (req.file?.path) cleanupPath(req.file.path);
+      throw quotaErr;
+    }
+
     if (!req.file) {
       throw new AppError('A .zip source code archive is required.', 400, 'FILE_REQUIRED');
     }

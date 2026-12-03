@@ -36,11 +36,17 @@ async function getSummary(req, res, next) {
       severityCounts[row.severity] = row._count.severity;
     }
 
+    const freeScanLimit = 2;
+    const isUnlimited = req.user.plan === 'PRO' || req.user.role === 'ADMIN';
+
     res.json({
       success: true,
       data: {
         totalProjects,
         totalScans,
+        plan: req.user.plan || 'FREE',
+        freeScanLimit,
+        scansRemaining: isUnlimited ? null : Math.max(0, freeScanLimit - totalScans),
         latestSecurityScore: latestCompletedScan ? latestCompletedScan.securityScore : null,
         latestScan: latestCompletedScan,
         severityCounts,
