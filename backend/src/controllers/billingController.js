@@ -43,7 +43,7 @@ async function createRazorpayOrder(req, res, next) {
     }
 
     const auth = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
-    const amountPaise = parseInt(process.env.RAZORPAY_PRO_AMOUNT_PAISE || '19900', 10); // Rs 199 default
+    const amountPaise = parseInt(process.env.RAZORPAY_PRO_AMOUNT_PAISE || '900', 10); // Rs 9 default
 
     const rzRes = await fetch('https://api.razorpay.com/v1/orders', {
       method: 'POST',
