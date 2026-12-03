@@ -63,6 +63,18 @@ export default function NewScanPage() {
           setSubmitting(false);
           return;
         }
+        const isHosted = window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1';
+        const maxClientBytes = isHosted ? 4.2 * 1024 * 1024 : 25 * 1024 * 1024;
+        if (zipFile.size > maxClientBytes) {
+          const sizeMb = (zipFile.size / (1024 * 1024)).toFixed(2);
+          setError(
+            isHosted
+              ? `ZIP file is ${sizeMb} MB, which exceeds Vercel's 4.5 MB upload limit. Please exclude node_modules/, .git/, and dist/ when creating the ZIP.`
+              : `ZIP file is ${sizeMb} MB, exceeding the 25 MB upload limit.`
+          );
+          setSubmitting(false);
+          return;
+        }
         const formData = new FormData();
         formData.append('projectName', projectName.trim());
         formData.append('authorized', 'true');
@@ -221,7 +233,7 @@ export default function NewScanPage() {
               ) : (
                 <div>
                   <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                    Source Code Archive (.zip, max 25 MB)
+                    Source Code Archive (.zip, max 4 MB on cloud / 25 MB local)
                   </label>
                   <label className="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-xl p-6 cursor-pointer hover:border-blue-400 hover:bg-slate-50/60 transition-colors">
                     <UploadCloud className="w-8 h-8 text-slate-400 mb-2" />

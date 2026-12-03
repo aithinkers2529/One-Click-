@@ -43,7 +43,16 @@ async function startUrlScan(req, res, next) {
       },
     });
 
-    // Launch scan asynchronously so frontend can track live progress
+    if (process.env.VERCEL) {
+      await runUrlScanJob(scan.id, data.targetUrl);
+      const completedScan = await prisma.scan.findUnique({ where: { id: scan.id } });
+      return res.status(201).json({
+        success: true,
+        data: { scan: completedScan || scan, project },
+      });
+    }
+
+    // Launch scan asynchronously locally so frontend can track live progress
     setImmediate(() => {
       runUrlScanJob(scan.id, data.targetUrl);
     });
@@ -93,6 +102,15 @@ async function startZipScan(req, res, next) {
     });
 
     const uploadedPath = req.file.path;
+    if (process.env.VERCEL) {
+      await runZipScanJob(scan.id, uploadedPath);
+      const completedScan = await prisma.scan.findUnique({ where: { id: scan.id } });
+      return res.status(201).json({
+        success: true,
+        data: { scan: completedScan || scan, project },
+      });
+    }
+
     setImmediate(() => {
       runZipScanJob(scan.id, uploadedPath);
     });
