@@ -75,11 +75,20 @@ export default function LandingPage() {
             <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-tight">
               Catch security weaknesses before your code goes live.
             </h1>
-            <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-              An automated pre-deployment security analysis platform for developers. Inspect authorized URLs for
-              SSL/TLS and security headers, or scan source-code ZIP archives for exposed secrets and vulnerable
-              dependencies—with transparent scoring and PDF assessment reports.
-            </p>
+            <ul className="mt-5 space-y-2.5 text-sm sm:text-base text-slate-600 max-w-xl">
+              <li className="flex items-center gap-2.5 animate-slide-in stagger-1">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>Website URL checks for HTTPS, SSL/TLS expiry &amp; security headers</span>
+              </li>
+              <li className="flex items-center gap-2.5 animate-slide-in stagger-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>Static ZIP scanning (up to 100 MB) for secrets &amp; dependency CVEs</span>
+              </li>
+              <li className="flex items-center gap-2.5 animate-slide-in stagger-3">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>0–100 security score, Release Gate verdict &amp; PDF reports</span>
+              </li>
+            </ul>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link
                 to={user ? '/scans/new' : '/register'}
@@ -149,32 +158,42 @@ export default function LandingPage() {
             {
               icon: Globe,
               title: 'Authorized URL Scanning',
-              desc: 'Verify HTTPS, TLS certificate expiration, HSTS, CSP, and response headers with strict SSRF defense.',
+              points: ['HTTPS & redirect enforcement', 'SSL/TLS cert & header checks', 'Strict SSRF protection'],
             },
             {
               icon: FileArchive,
               title: 'Safe Source ZIP Analysis',
-              desc: 'Path-traversal-safe extraction detects exposed secrets and vulnerable dependencies without executing code.',
+              points: ['Up to 100 MB ZIP archives', 'Gitleaks & OSV CVE checks', 'Zero code execution'],
             },
             {
               icon: Lock,
               title: 'Transparent 0–100 Scoring',
-              desc: 'Clear severity deductions across Critical, High, Medium, and Low findings with documented scope limits.',
+              points: ['Critical / High / Med / Low', 'Release Gate: PASS / WARN / BLOCK', 'Documented scope limits'],
             },
             {
               icon: FileText,
               title: 'PDF Security Reports',
-              desc: 'Download formatted assessment reports with executive summaries, evidence, and remediation guidance.',
+              points: ['Executive score summary', 'Evidence & fix snippets', 'One-click PDF & JSON export'],
             },
-          ].map((card) => {
+          ].map((card, idx) => {
             const Icon = card.icon;
             return (
-              <div key={card.title} className="p-6 rounded-xl border border-slate-200 bg-white card-interactive">
+              <div
+                key={card.title}
+                className={`p-6 rounded-xl border border-slate-200 bg-white card-interactive animate-fade-in-up stagger-${idx + 1}`}
+              >
                 <div className="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
                   <Icon className="w-5 h-5" />
                 </div>
                 <h3 className="text-base font-semibold text-slate-900">{card.title}</h3>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">{card.desc}</p>
+                <ul className="mt-3 space-y-1.5 text-xs text-slate-600">
+                  {card.points.map((pt) => (
+                    <li key={pt} className="flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             );
           })}

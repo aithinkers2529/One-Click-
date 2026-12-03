@@ -18,7 +18,7 @@ export function getScoreColor(score) {
 
 export function extractErrorMessage(err, fallback = 'An unexpected error occurred.') {
   if (err?.response?.status === 413) {
-    return 'Uploaded ZIP exceeds the 4.5 MB serverless request limit. Please exclude node_modules/, .git/, and dist/ before zipping.';
+    return 'Cloud serverless proxy limits single HTTP uploads to 4.5 MB. Exclude node_modules/ & .git/ or use the local server for up to 100 MB ZIPs.';
   }
   return err?.response?.data?.error?.message || err?.message || fallback;
 }
