@@ -26,6 +26,7 @@ import DashboardLayout from '../layouts/DashboardLayout';
 import { authAPI, billingAPI, dashboardAPI, projectsAPI } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import { formatDate, getScoreColor, extractErrorMessage } from '../utils/formatters';
+import { readSwrCache, writeSwrCache } from '../utils/swrCache';
 
 function getRiskPillClass(risk) {
   switch (risk) {
@@ -46,13 +47,16 @@ export default function ProfilePage() {
   const { user: authUser, refreshProfile, logout } = useAuth();
   const navigate = useNavigate();
 
+  const cachedProfile = readSwrCache('secscan_profile_cache');
+
   const [profile, setProfile] = useState(() =>
-    authUser ? { user: authUser, stats: { projectCount: 0, scanCount: 0 } } : null
+    cachedProfile?.profile ||
+    (authUser ? { user: authUser, stats: { projectCount: 0, scanCount: 0 } } : null)
   );
-  const [summary, setSummary] = useState(null);
-  const [billing, setBilling] = useState(null);
-  const [projects, setProjects] = useState([]);
-  const [loadingData, setLoadingData] = useState(true);
+  const [summary, setSummary] = useState(cachedProfile?.summary || null);
+  const [billing, setBilling] = useState(cachedProfile?.billing || null);
+  const [projects, setProjects] = useState(cachedProfile?.projects || []);
+  const [loadingData, setLoadingData] = useState(!cachedProfile);
   const [loadError, setLoadError] = useState('');
   const [copiedId, setCopiedId] = useState(false);
 
@@ -101,6 +105,13 @@ export default function ProfilePage() {
 
     if (results.every((r) => r.status === 'rejected')) {
       setLoadError('Could not refresh account metrics from the server. Showing cached session data.');
+    } else {
+      writeSwrCache('secscan_profile_cache', {
+        profile: pRes.status === 'fulfilled' ? pRes.value.data.data : profile,
+        summary: sRes.status === 'fulfilled' ? sRes.value.data.data : summary,
+        projects: projRes.status === 'fulfilled' ? projRes.value.data.data || [] : projects,
+        billing: bRes.status === 'fulfilled' ? bRes.value.data.data : billing,
+      });
     }
 
     setLoadingData(false);

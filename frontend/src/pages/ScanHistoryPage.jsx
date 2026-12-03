@@ -5,15 +5,17 @@ import DashboardLayout from '../layouts/DashboardLayout';
 import StatusBadge from '../components/StatusBadge';
 import { scansAPI } from '../services/api';
 import { formatDate, getScoreColor, extractErrorMessage, triggerPdfDownload } from '../utils/formatters';
+import { readSwrCache, writeSwrCache } from '../utils/swrCache';
 
 export default function ScanHistoryPage() {
   const navigate = useNavigate();
-  const [scans, setScans] = useState([]);
+  const cachedScans = readSwrCache('secscan_history_cache');
+  const [scans, setScans] = useState(cachedScans || []);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [rescanningId, setRescanningId] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!cachedScans);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -21,7 +23,11 @@ export default function ScanHistoryPage() {
     async function load() {
       try {
         const res = await scansAPI.list();
-        if (active) setScans(res.data.data || []);
+        if (active) {
+          const list = res.data.data || [];
+          setScans(list);
+          writeSwrCache('secscan_history_cache', list);
+        }
       } catch (err) {
         if (active) setError(extractErrorMessage(err, 'Failed to load scan history.'));
       } finally {

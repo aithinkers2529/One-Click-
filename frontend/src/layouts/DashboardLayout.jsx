@@ -17,6 +17,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { prefetchCoreRoutes, prefetchRoute } from '../utils/routePrefetch';
 
 export default function DashboardLayout({ children, title, subtitle, actions }) {
   const { user, logout } = useAuth();
@@ -45,6 +46,10 @@ export default function DashboardLayout({ children, title, subtitle, actions }) 
     .join('')
     .slice(0, 2)
     .toUpperCase();
+
+  useEffect(() => {
+    prefetchCoreRoutes();
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -109,6 +114,8 @@ export default function DashboardLayout({ children, title, subtitle, actions }) 
                   <NavLink
                     key={item.to}
                     to={item.to}
+                    onMouseEnter={() => prefetchRoute(item.to)}
+                    onFocus={() => prefetchRoute(item.to)}
                     className={({ isActive }) =>
                       `inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-150 ${
                         isActive

@@ -5,14 +5,16 @@ import DashboardLayout from '../layouts/DashboardLayout';
 import StatusBadge from '../components/StatusBadge';
 import { scansAPI } from '../services/api';
 import { formatDate, getScoreColor, extractErrorMessage, triggerPdfDownload } from '../utils/formatters';
+import { readSwrCache, writeSwrCache } from '../utils/swrCache';
 
 export default function ReportsPage() {
-  const [scans, setScans] = useState([]);
+  const cachedReports = readSwrCache('secscan_reports_cache');
+  const [scans, setScans] = useState(cachedReports || []);
   const [search, setSearch] = useState('');
   const [riskFilter, setRiskFilter] = useState('ALL');
   const [sortBy, setSortBy] = useState('newest');
   const [downloadingId, setDownloadingId] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!cachedReports);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -21,11 +23,11 @@ export default function ReportsPage() {
       try {
         const res = await scansAPI.list();
         if (active) {
-          setScans(
-            (res.data.data || []).filter((s) =>
-              ['COMPLETED', 'COMPLETED_WITH_WARNINGS'].includes(s.status)
-            )
+          const completed = (res.data.data || []).filter((s) =>
+            ['COMPLETED', 'COMPLETED_WITH_WARNINGS'].includes(s.status)
           );
+          setScans(completed);
+          writeSwrCache('secscan_reports_cache', completed);
         }
       } catch (err) {
         if (active) setError(extractErrorMessage(err, 'Failed to load reports.'));
