@@ -79,10 +79,21 @@ function ScoreRadialRing({ score }) {
 
 export default function DashboardPage() {
   const navigate = useNavigate();
-  const [summary, setSummary] = useState(null);
-  const [activity, setActivity] = useState({ recentScans: [], scoreHistory: [] });
+  const cachedDash = (() => {
+    try {
+      const raw = sessionStorage.getItem('secscan_dash_cache');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  })();
+
+  const [summary, setSummary] = useState(cachedDash?.summary || null);
+  const [activity, setActivity] = useState(
+    cachedDash?.activity || { recentScans: [], scoreHistory: [] }
+  );
   const [chartTab, setChartTab] = useState('trend');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!cachedDash);
   const [error, setError] = useState('');
 
   // Inline 1-Click Quick URL Scan state
@@ -99,6 +110,14 @@ export default function DashboardPage() {
         if (!active) return;
         setSummary(sumRes.data.data);
         setActivity(actRes.data.data);
+        try {
+          sessionStorage.setItem(
+            'secscan_dash_cache',
+            JSON.stringify({ summary: sumRes.data.data, activity: actRes.data.data })
+          );
+        } catch {
+          // ignore storage quota errors
+        }
       } catch (err) {
         if (active) setError(extractErrorMessage(err, 'Failed to load dashboard data.'));
       } finally {
@@ -196,9 +215,17 @@ export default function DashboardPage() {
       )}
 
       {loading ? (
-        <div className="grid lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-5 h-52 rounded-xl bg-white border border-slate-200 animate-pulse" />
-          <div className="lg:col-span-7 h-52 rounded-xl bg-white border border-slate-200 animate-pulse" />
+        <div className="space-y-6">
+          <div className="grid lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-5 h-56 rounded-xl bg-white border border-slate-200 p-5 animate-pulse" />
+            <div className="lg:col-span-7 grid grid-cols-2 gap-4">
+              <div className="h-26 rounded-xl bg-white border border-slate-200 animate-pulse" />
+              <div className="h-26 rounded-xl bg-white border border-slate-200 animate-pulse" />
+              <div className="h-26 rounded-xl bg-white border border-slate-200 animate-pulse" />
+              <div className="h-26 rounded-xl bg-white border border-slate-200 animate-pulse" />
+            </div>
+          </div>
+          <div className="h-48 rounded-xl bg-white border border-slate-200 animate-pulse" />
         </div>
       ) : (
         <div className="space-y-6">

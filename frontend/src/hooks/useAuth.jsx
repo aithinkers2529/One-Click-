@@ -12,7 +12,11 @@ export function AuthProvider({ children }) {
       return null;
     }
   });
-  const [loading, setLoading] = useState(Boolean(localStorage.getItem('secscan_token')));
+  const [loading, setLoading] = useState(() => {
+    const hasToken = Boolean(localStorage.getItem('secscan_token'));
+    const hasCachedUser = Boolean(localStorage.getItem('secscan_user'));
+    return hasToken && !hasCachedUser;
+  });
 
   const refreshProfile = useCallback(async () => {
     const token = localStorage.getItem('secscan_token');
