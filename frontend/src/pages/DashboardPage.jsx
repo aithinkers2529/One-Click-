@@ -7,6 +7,11 @@ import {
   AlertOctagon,
   Plus,
   ArrowUpRight,
+  Globe,
+  FileArchive,
+  Lock,
+  Shield,
+  PackageCheck,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -65,6 +70,10 @@ export default function DashboardPage() {
     score: item.securityScore,
   }));
 
+  const latestScore = summary?.latestSecurityScore;
+  const criticalHighCount =
+    (summary?.severityCounts?.CRITICAL ?? 0) + (summary?.severityCounts?.HIGH ?? 0);
+
   return (
     <DashboardLayout
       title="Security Overview"
@@ -72,7 +81,7 @@ export default function DashboardPage() {
       actions={
         <Link
           to="/scans/new"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 shadow-xs transition-colors"
         >
           <Plus className="w-4 h-4" />
           <span>Quick Scan</span>
@@ -86,65 +95,140 @@ export default function DashboardPage() {
       )}
 
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-28 rounded-xl bg-white border border-slate-200 animate-pulse" />
+            <div key={i} className="h-32 rounded-xl bg-white border border-slate-200 animate-pulse" />
           ))}
         </div>
       ) : (
-        <>
+        <div className="space-y-6">
           {/* Top KPI Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <div className="bg-white rounded-xl border border-slate-200 p-5">
-              <div className="flex items-center justify-between text-slate-500 text-xs font-medium uppercase tracking-wider">
-                <span>Total Projects</span>
-                <FolderKanban className="w-4 h-4 text-slate-400" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Total Projects
+                </span>
+                <div className="p-2 rounded-lg bg-slate-100 text-slate-600">
+                  <FolderKanban className="w-4 h-4" />
+                </div>
               </div>
-              <div className="mt-2 text-2xl font-bold text-slate-900">{summary?.totalProjects ?? 0}</div>
+              <div className="mt-3 text-3xl font-bold text-slate-900 tracking-tight">
+                {summary?.totalProjects ?? 0}
+              </div>
+              <div className="mt-1 text-xs text-slate-500">Monitored targets &amp; repositories</div>
             </div>
 
-            <div className="bg-white rounded-xl border border-slate-200 p-5">
-              <div className="flex items-center justify-between text-slate-500 text-xs font-medium uppercase tracking-wider">
-                <span>Total Scans</span>
-                <Activity className="w-4 h-4 text-slate-400" />
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Total Scans
+                </span>
+                <div className="p-2 rounded-lg bg-blue-50 text-blue-600">
+                  <Activity className="w-4 h-4" />
+                </div>
               </div>
-              <div className="mt-2 text-2xl font-bold text-slate-900">{summary?.totalScans ?? 0}</div>
+              <div className="mt-3 text-3xl font-bold text-slate-900 tracking-tight">
+                {summary?.totalScans ?? 0}
+              </div>
+              <div className="mt-1 text-xs text-slate-500">URL &amp; source-code assessments</div>
             </div>
 
-            <div className="bg-white rounded-xl border border-slate-200 p-5">
-              <div className="flex items-center justify-between text-slate-500 text-xs font-medium uppercase tracking-wider">
-                <span>Latest Security Score</span>
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Latest Security Score
+                </span>
+                <div className="p-2 rounded-lg bg-emerald-50 text-emerald-600">
+                  <ShieldCheck className="w-4 h-4" />
+                </div>
               </div>
-              <div className={`mt-2 text-2xl font-bold ${getScoreColor(summary?.latestSecurityScore)}`}>
-                {summary?.latestSecurityScore !== null && summary?.latestSecurityScore !== undefined
-                  ? `${summary.latestSecurityScore}/100`
-                  : '—'}
+              <div className={`mt-3 text-3xl font-bold tracking-tight ${getScoreColor(latestScore)}`}>
+                {latestScore !== null && latestScore !== undefined ? `${latestScore}/100` : '—'}
+              </div>
+              <div className="mt-2 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    latestScore >= 80
+                      ? 'bg-emerald-500'
+                      : latestScore >= 55
+                      ? 'bg-amber-500'
+                      : latestScore !== null && latestScore !== undefined
+                      ? 'bg-red-500'
+                      : 'bg-slate-200'
+                  }`}
+                  style={{ width: `${latestScore ?? 0}%` }}
+                />
               </div>
             </div>
 
-            <div className="bg-white rounded-xl border border-slate-200 p-5">
-              <div className="flex items-center justify-between text-slate-500 text-xs font-medium uppercase tracking-wider">
-                <span>Critical & High Issues</span>
-                <AlertOctagon className="w-4 h-4 text-red-500" />
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  Critical &amp; High Issues
+                </span>
+                <div className="p-2 rounded-lg bg-red-50 text-red-600">
+                  <AlertOctagon className="w-4 h-4" />
+                </div>
               </div>
-              <div className="mt-2 text-2xl font-bold text-slate-900">
-                {(summary?.severityCounts?.CRITICAL ?? 0) + (summary?.severityCounts?.HIGH ?? 0)}
+              <div className="mt-3 text-3xl font-bold text-slate-900 tracking-tight">
+                {criticalHighCount}
               </div>
               <div className="mt-1 text-xs text-slate-500">
-                {summary?.severityCounts?.CRITICAL ?? 0} Critical · {summary?.severityCounts?.HIGH ?? 0} High ·{' '}
+                {summary?.severityCounts?.CRITICAL ?? 0} Crit · {summary?.severityCounts?.HIGH ?? 0} High ·{' '}
                 {summary?.severityCounts?.MEDIUM ?? 0} Med · {summary?.severityCounts?.LOW ?? 0} Low
               </div>
             </div>
           </div>
 
+          {/* Quick-Start Banner when no scans exist yet */}
+          {summary?.totalScans === 0 && (
+            <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+              <div className="max-w-2xl">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 mb-2">
+                  Ready for First Assessment
+                </span>
+                <h2 className="text-base font-semibold text-slate-900">
+                  Run your first pre-deployment security scan
+                </h2>
+                <p className="text-sm text-slate-600 mt-1">
+                  Inspect an authorized website URL for TLS &amp; security headers, or upload a source-code
+                  ZIP archive to detect hardcoded secrets and vulnerable dependencies.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <Link
+                  to="/scans/new"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors"
+                >
+                  <Globe className="w-4 h-4" />
+                  <span>Scan Website URL</span>
+                </Link>
+                <Link
+                  to="/scans/new?mode=ZIP"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition-colors"
+                >
+                  <FileArchive className="w-4 h-4" />
+                  <span>Upload Source ZIP</span>
+                </Link>
+              </div>
+            </div>
+          )}
+
           {/* Charts Row */}
-          <div className="grid lg:grid-cols-2 gap-6 mb-6">
-            <div className="bg-white rounded-xl border border-slate-200 p-5">
-              <h2 className="text-sm font-semibold text-slate-900 mb-4">Security Score Trend</h2>
+          <div className="grid lg:grid-cols-2 gap-6">
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-sm font-semibold text-slate-900">Security Score Trend</h2>
+                <span className="text-xs text-slate-400">0–100 scale</span>
+              </div>
               {scoreChartData.length === 0 ? (
-                <div className="h-56 flex items-center justify-center text-sm text-slate-400">
-                  Run your first scan to see score trends.
+                <div className="h-56 rounded-lg bg-slate-50/70 border border-dashed border-slate-200 flex flex-col items-center justify-center text-center px-4">
+                  <ShieldCheck className="w-7 h-7 text-slate-300 mb-2" />
+                  <p className="text-sm font-medium text-slate-600">No score history yet</p>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Completed scans will plot your security score over time.
+                  </p>
                 </div>
               ) : (
                 <div className="h-56">
@@ -167,11 +251,18 @@ export default function DashboardPage() {
               )}
             </div>
 
-            <div className="bg-white rounded-xl border border-slate-200 p-5">
-              <h2 className="text-sm font-semibold text-slate-900 mb-4">Vulnerability Distribution</h2>
+            <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-sm font-semibold text-slate-900">Vulnerability Distribution</h2>
+                <span className="text-xs text-slate-400">By severity</span>
+              </div>
               {summary?.totalScans === 0 ? (
-                <div className="h-56 flex items-center justify-center text-sm text-slate-400">
-                  No vulnerability data recorded yet.
+                <div className="h-56 rounded-lg bg-slate-50/70 border border-dashed border-slate-200 flex flex-col items-center justify-center text-center px-4">
+                  <AlertOctagon className="w-7 h-7 text-slate-300 mb-2" />
+                  <p className="text-sm font-medium text-slate-600">No findings recorded</p>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Severity breakdown appears automatically after your first scan.
+                  </p>
                 </div>
               ) : (
                 <div className="h-56">
@@ -193,8 +284,34 @@ export default function DashboardPage() {
             </div>
           </div>
 
+          {/* Active Scanner Modules Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {[
+              { icon: Globe, name: 'URL & Redirects', detail: 'WebsiteScanner' },
+              { icon: Lock, name: 'SSL / TLS Certs', detail: 'SSLScanner' },
+              { icon: Shield, name: 'Security Headers', detail: 'HeaderScanner' },
+              { icon: PackageCheck, name: 'Secrets & CVEs', detail: 'Gitleaks / OSV' },
+            ].map((mod) => {
+              const Icon = mod.icon;
+              return (
+                <div
+                  key={mod.name}
+                  className="bg-white rounded-xl border border-slate-200 px-4 py-3.5 flex items-center gap-3"
+                >
+                  <div className="p-2 rounded-lg bg-slate-100 text-slate-700 shrink-0">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-slate-900 truncate">{mod.name}</div>
+                    <div className="text-[11px] text-slate-500 truncate">{mod.detail}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
           {/* Recent Scans Table */}
-          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
             <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
               <h2 className="text-sm font-semibold text-slate-900">Recent Scan Activity</h2>
               <Link to="/scans/history" className="text-xs font-semibold text-blue-600 hover:text-blue-700">
@@ -217,7 +334,7 @@ export default function DashboardPage() {
                 <tbody className="divide-y divide-slate-100">
                   {activity.recentScans.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-5 py-8 text-center text-slate-500">
+                      <td colSpan={7} className="px-5 py-10 text-center text-slate-500">
                         No scans yet. Click &ldquo;Quick Scan&rdquo; to analyze your first URL or ZIP archive.
                       </td>
                     </tr>
@@ -263,7 +380,7 @@ export default function DashboardPage() {
               </table>
             </div>
           </div>
-        </>
+        </div>
       )}
     </DashboardLayout>
   );

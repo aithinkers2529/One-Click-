@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Globe, FileArchive, ShieldAlert, UploadCloud, Play, AlertCircle } from 'lucide-react';
 import DashboardLayout from '../layouts/DashboardLayout';
 import { scansAPI } from '../services/api';
@@ -7,7 +7,9 @@ import { extractErrorMessage } from '../utils/formatters';
 
 export default function NewScanPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState('URL'); // 'URL' | 'ZIP'
+  const [searchParams] = useSearchParams();
+  const initialMode = searchParams.get('mode') === 'ZIP' ? 'ZIP' : 'URL';
+  const [mode, setMode] = useState(initialMode); // 'URL' | 'ZIP'
   const [projectName, setProjectName] = useState('');
   const [targetUrl, setTargetUrl] = useState('');
   const [zipFile, setZipFile] = useState(null);
