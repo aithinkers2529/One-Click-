@@ -34,7 +34,7 @@ export default function LandingPage() {
             {user ? (
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition-colors"
+                className="btn-premium inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800"
               >
                 Open Dashboard
                 <ArrowRight className="w-4 h-4" />
@@ -49,7 +49,7 @@ export default function LandingPage() {
                 </Link>
                 <Link
                   to="/register"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors"
+                  className="btn-premium inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
                 >
                   Get Started
                   <ArrowRight className="w-4 h-4" />
@@ -92,7 +92,7 @@ export default function LandingPage() {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link
                 to={user ? '/scans/new' : '/register'}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 active:scale-[0.99] transition-all shadow-xs"
+                className="btn-premium inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 shadow-xs"
               >
                 Start a Security Scan
                 <ArrowRight className="w-4 h-4" />
@@ -107,7 +107,7 @@ export default function LandingPage() {
           </div>
 
           {/* Product Preview Card */}
-          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm animate-fade-in-up delay-150">
+          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm card-interactive animate-fade-in-up delay-150">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
               <div>
                 <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -200,7 +200,7 @@ export default function LandingPage() {
         </div>
 
         {/* Comparison Matrix */}
-        <div className="mt-14 bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div className="mt-14 bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs animate-fade-in-up">
           <div className="px-6 py-5 border-b border-slate-200">
             <h3 className="text-lg font-bold text-slate-900">Why One-Click Pre-Deployment Scanner?</h3>
             <p className="text-sm text-slate-600 mt-0.5">
