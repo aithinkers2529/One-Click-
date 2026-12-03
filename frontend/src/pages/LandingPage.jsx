@@ -119,10 +119,10 @@ export default function LandingPage() {
                 { label: 'HSTS, CSP, X-Frame-Options & Cookie Flags', tool: 'SecurityHeaderScanner' },
                 { label: 'Hardcoded API Keys, Tokens & DB Credentials', tool: 'SecretScanner / Gitleaks' },
                 { label: 'Package Vulnerabilities (npm & PyPI)', tool: 'DependencyScanner / OSV' },
-              ].map((row) => (
+              ].map((row, idx) => (
                 <div
                   key={row.label}
-                  className="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-200/70"
+                  className={`flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-200/70 hover:bg-white hover:border-slate-300 transition-colors animate-slide-in stagger-${idx + 1}`}
                 >
                   <div className="flex items-center gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />

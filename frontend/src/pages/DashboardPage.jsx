@@ -493,12 +493,12 @@ export default function DashboardPage() {
                     { icon: Lock, name: 'SSLScanner', desc: 'TLS certificate validity & expiry' },
                     { icon: Shield, name: 'SecurityHeaderScanner', desc: 'HSTS, CSP, X-Frame-Options, CORS' },
                     { icon: PackageCheck, name: 'Secret & Dependency', desc: 'Gitleaks & OSV vulnerability checks' },
-                  ].map((mod) => {
+                  ].map((mod, idx) => {
                     const Icon = mod.icon;
                     return (
                       <div
                         key={mod.name}
-                        className="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3"
+                        className={`p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3 hover:bg-white transition-colors animate-slide-in stagger-${idx + 1}`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div className="p-1.5 rounded-md bg-white border border-slate-200 text-slate-700 shrink-0">

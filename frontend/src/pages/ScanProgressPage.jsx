@@ -106,14 +106,14 @@ export default function ScanProgressPage() {
             </div>
 
             <div className="space-y-3">
-              {stages.map((stage) => {
+              {stages.map((stage, idx) => {
                 const Icon = stage.icon;
                 const stageStarted = logText.includes(stage.key);
                 const stageDone = isTerminal || stageStarted;
                 return (
                   <div
                     key={stage.name}
-                    className="p-3 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3"
+                    className={`p-3 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3 animate-slide-in stagger-${idx + 1}`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="p-1.5 rounded-md bg-white border border-slate-200 text-slate-700 shrink-0">
@@ -193,8 +193,8 @@ export default function ScanProgressPage() {
                 {(scan.logs || []).length === 0 ? (
                   <div className="text-slate-400">Initializing scanner pipeline...</div>
                 ) : (
-                  scan.logs.map((log) => (
-                    <div key={log.id} className="flex items-start gap-2.5">
+                  scan.logs.map((log, idx) => (
+                    <div key={log.id} className="flex items-start gap-2.5 animate-slide-in" style={{ animationDelay: `${Math.min(idx * 45, 360)}ms` }}>
                       <span className="text-slate-500 shrink-0">
                         {new Date(log.createdAt).toLocaleTimeString()}
                       </span>

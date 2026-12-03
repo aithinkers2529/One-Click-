@@ -23,21 +23,35 @@
   }
 }
 
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .animate-fade-in-up {
-  animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeInUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.delay-75 {
-  animation-delay: 75ms;
+.animate-slide-in {
+  animation: slideInRight 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.delay-150 {
-  animation-delay: 150ms;
-}
+.delay-75 { animation-delay: 75ms; }
+.delay-150 { animation-delay: 150ms; }
+.delay-225 { animation-delay: 225ms; }
 
-.delay-225 {
-  animation-delay: 225ms;
-}
+.stagger-1 { animation-delay: 60ms; }
+.stagger-2 { animation-delay: 120ms; }
+.stagger-3 { animation-delay: 180ms; }
+.stagger-4 { animation-delay: 240ms; }
+.stagger-5 { animation-delay: 300ms; }
+.stagger-6 { animation-delay: 360ms; }
 
 .card-interactive {
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
@@ -57,7 +71,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-in-up {
+  .animate-fade-in-up,
+  .animate-slide-in {
     animation: none;
   }
   .card-interactive:hover {
