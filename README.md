@@ -1,10 +1,8 @@
 <div align="center">
 
-<br />
+<img src="./docs/hero-banner.svg" alt="One-Click Pre-Deployment Security Scanner — Scan. Secure. Deploy." width="100%" />
 
-# `ONE-CLICK` PRE-DEPLOYMENT SECURITY SCANNER
-
-### **Scan. Secure. Deploy.**
+<br /><br />
 
 *An executive-grade automated security verification gate that inspects live staging URLs and source-code archives in one click—delivering a transparent **0–100 Release Readiness Score**, deterministic remediation playbooks, and audit-ready **PDF / JSON** reports.*
 
