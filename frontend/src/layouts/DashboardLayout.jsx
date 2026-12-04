@@ -226,7 +226,7 @@ export default function DashboardLayout({ children, title, subtitle, actions }) 
                       className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
                     >
                       <Crown className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>{isPro ? 'Pro Membership Active' : 'Upgrade to Pro (₹1)'}</span>
+                      <span>{isPro ? 'Pro Membership Active' : 'Upgrade to Pro (₹19)'}</span>
                     </NavLink>
                   </div>
                   <div className="pt-1 border-t border-slate-100">

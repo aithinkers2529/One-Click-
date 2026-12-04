@@ -678,7 +678,7 @@ export default function ProfilePage() {
                         className="btn-premium w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700"
                       >
                         <Sparkles className="w-4 h-4" />
-                        <span>Upgrade to Pro (₹1)</span>
+                        <span>Upgrade to Pro (₹19)</span>
                       </Link>
                     )}
                   </div>

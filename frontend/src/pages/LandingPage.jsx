@@ -382,10 +382,10 @@ export default function LandingPage() {
           <div className="max-w-xl">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-semibold mb-3">
               <Crown className="w-3.5 h-3.5" />
-              <span>Start Free · Unlock Pro for ₹1</span>
+              <span>Start Free · Unlock Pro for ₹19</span>
             </div>
             <h3 className="text-2xl font-bold tracking-tight">
-              Run 2 free security audits, or unlock unlimited Pro scans for ₹1.
+              Run 2 free security audits, or unlock unlimited Pro scans for ₹19.
             </h3>
             <p className="text-sm text-slate-300 mt-2">
               Instant activation via Cashfree UPI, QR, or Card with full PDF &amp; JSON assessment reports.

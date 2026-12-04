@@ -298,7 +298,7 @@ export default function UpgradePage() {
                   </span>
                 </div>
                 <div className="mt-2 flex items-baseline gap-1">
-                  <span className="text-3xl font-bold text-slate-900">₹1</span>
+                  <span className="text-3xl font-bold text-slate-900">₹19</span>
                   <span className="text-xs text-slate-500">/ one-time unlock</span>
                 </div>
                 <ul className="mt-5 space-y-2.5 text-xs text-slate-600">
@@ -330,7 +330,7 @@ export default function UpgradePage() {
                     className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
                   >
                     <CreditCard className="w-4 h-4" />
-                    <span>{processing ? 'Opening Cashfree...' : 'Pay ₹1 via UPI / QR / Card (Cashfree)'}</span>
+                    <span>{processing ? 'Opening Cashfree...' : 'Pay ₹19 via UPI / QR / Card (Cashfree)'}</span>
                   </button>
                 ) : billing?.razorpayConfigured ? (
                   <button
@@ -339,7 +339,7 @@ export default function UpgradePage() {
                     className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 disabled:opacity-50"
                   >
                     <CreditCard className="w-4 h-4" />
-                    <span>{processing ? 'Opening Razorpay...' : 'Pay ₹1 with Razorpay (UPI / Card)'}</span>
+                    <span>{processing ? 'Opening Razorpay...' : 'Pay ₹19 with Razorpay (UPI / Card)'}</span>
                   </button>
                 ) : billing?.stripeConfigured ? (
                   <button

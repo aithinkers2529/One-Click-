@@ -99,7 +99,7 @@ export default function RegisterPage() {
           </div>
 
           <div className="relative z-10 text-xs text-slate-400">
-            Upgrade anytime to Unlimited Pro for ₹1.
+            Upgrade anytime to Unlimited Pro for ₹19.
           </div>
         </div>
 
