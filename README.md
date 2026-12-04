@@ -1,127 +1,175 @@
+<div align="center">
+
 # One-Click Pre-Deployment Security Scanner
 
-**Tagline:** *Scan. Secure. Deploy.*
+### *Scan. Secure. Deploy.*
 
-An automated pre-deployment security analysis SaaS platform that helps developers detect security weaknesses in authorized web URLs and source-code ZIP archives before deploying to production.
+An automated pre-deployment security analysis SaaS platform that audits authorized web URLs and source-code ZIP archives in one click—delivering a transparent **0–100 Release Readiness Gate**, actionable remediation snippets, and executive **PDF / JSON** reports before your code goes live.
 
----
+[![Live Platform](https://img.shields.io/badge/Live%20Platform-one--click--security--scanner.vercel.app-0F172A?style=for-the-badge&logo=vercel&logoColor=white)](https://one-click-security-scanner.vercel.app)
+[![Frontend](https://img.shields.io/badge/Frontend-React%20%2B%20Vite%20%2B%20Tailwind-2563EB?style=for-the-badge&logo=react&logoColor=white)](https://react.dev)
+[![Backend](https://img.shields.io/badge/Backend-Node.js%20%2B%20Express-10B981?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
+[![Database](https://img.shields.io/badge/Database-PostgreSQL%20%2B%20Prisma-1E293B?style=for-the-badge&logo=prisma&logoColor=white)](https://www.prisma.io)
 
-## Key Features
+[Live App](https://one-click-security-scanner.vercel.app) · [Architecture](#architecture--project-structure) · [Scanning Engines](#5-engine-verification-pipeline) · [API Reference](#api-reference) · [Local Setup](#local-installation--setup)
 
-- **JWT Authentication & RBAC**: Registration, login, bcrypt password hashing, protected routes, user profile, and Admin Console.
-- **Website URL Security Scanning**:
-  - HTTPS availability & HTTP-to-HTTPS redirect enforcement (`WebsiteScanner`)
-  - SSL/TLS certificate validity, expiry warnings, and protocol checks (`SSLScanner`)
-  - HTTP security headers: HSTS, CSP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, CORS (`SecurityHeaderScanner`)
-  - Strict SSRF protection blocking localhost, private IPv4/IPv6 ranges, cloud metadata endpoints (`169.254.169.254`), and redirect-based SSRF.
-- **Source Code ZIP Scanning**:
-  - Magic-byte verification, file size/count limits, Zip-Slip path traversal protection, symlink rejection, and automatic temporary file cleanup.
-  - Never executes uploaded source code.
-  - **Secret Detection**: Uses `gitleaks` CLI when available, with a built-in deterministic pattern scanner fallback (`SecretScanner`).
-  - **Dependency Vulnerability Checks**: Uses `osv-scanner` CLI when available, with an OSV.dev REST API fallback for `package.json`, `package-lock.json`, and `requirements.txt` (`DependencyScanner`).
-- **Transparent Risk Scoring (0–100)**: Deduplicates findings and deducts points by severity (`CRITICAL: -25`, `HIGH: -15`, `MEDIUM: -8`, `LOW: -3`), floored at `0`, with explicit scoring limitations.
-- **AI / Deterministic Security Explanations**: 5-part remediation guide (*What is the issue, Why it matters, Possible impact, How to fix, How to verify*) grounded strictly in scanner evidence.
-- **PDF Security Assessment Reports**: Downloadable PDFKit reports with executive overview, severity summary, evidence, remediation steps, and limitations.
-- **Admin Dashboard**: User role management, platform scan activity, failure monitoring, and scanner health diagnostics.
+</div>
 
 ---
 
-## Project Structure
+## Executive Overview
 
-```
-security-scanner/
-├── frontend/                  # React + Vite + Tailwind CSS + Recharts
-│   └── src/
-│       ├── components/        # Reusable UI badges & route guards
-│       ├── hooks/             # Auth context & hook
-│       ├── layouts/           # Responsive sidebar layout
-│       ├── pages/             # 12 application pages
-│       ├── services/          # Axios API client
-│       └── utils/             # Formatters & PDF download helper
-├── backend/                   # Node.js + Express + Prisma + PDFKit
-│   ├── prisma/
-│   │   ├── schema.prisma      # MySQL schema (6 models)
-│   │   └── migrations/        # Initial SQL migration
+Modern engineering teams ship fast, yet pre-deployment security checks remain fragmented across manual SSL checkers, header testers, secret scanners, and dependency auditors. **One-Click Pre-Deployment Security Scanner** unifies all of them into a single, safe, cloud-native release gate:
+
+- **One-Click URL & Source ZIP Auditing** — Audit live staging/production URLs or upload source archives (with automatic client-side filtering of `node_modules/`, `.git/`, and binary assets via JSZip).
+- **0–100 Release Readiness Gate** — Deduplicates findings and issues a clear **`PASS`**, **`WARN`**, or **`BLOCK`** verdict.
+- **Deterministic + AI-Ready Remediation** — Every finding includes concrete evidence, severity classification, and a 5-part fix & verification guide.
+- **Executive Compliance Exports** — One-click **PDFKit** security assessment reports and raw **JSON** exports.
+- **Built-In Workspace & Billing** — JWT + Google OAuth 2.0 authentication, **2 free audits** per account, and **₹19 Pro Unlimited** unlock via Cashfree (UPI / QR / Card).
+
+---
+
+## 5-Engine Verification Pipeline
+
+| Engine | Target | What It Audits |
+| :--- | :--- | :--- |
+| **`WebsiteScanner`** | Live URL | HTTPS availability, HTTP-to-HTTPS redirect enforcement, cookie security flags (`Secure`, `HttpOnly`, `SameSite`) |
+| **`SSLScanner`** | Live URL | TLS protocol version, certificate chain validity, issuer inspection, and expiration warnings |
+| **`SecurityHeaderScanner`** | Live URL | `Strict-Transport-Security`, `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, and CORS |
+| **`SecretScanner`** | Source ZIP | Hardcoded API keys, AWS/GitHub/Stripe tokens, private keys, and DB connection URIs (`gitleaks` CLI + deterministic regex fallback) |
+| **`DependencyScanner`** | Source ZIP | Known CVEs across `package.json`, `package-lock.json`, and `requirements.txt` (`osv-scanner` CLI + OSV.dev REST API fallback) |
+
+---
+
+## Transparent Risk Scoring (0–100)
+
+The `RiskAnalysisEngine` starts at **100**, deduplicates findings by rule and affected resource, and deducts points per severity (floored at `0`):
+
+| Severity | Point Deduction | Release Gate Impact |
+| :--- | :---: | :--- |
+| **CRITICAL** | `-25` | Triggers **`BLOCK`** |
+| **HIGH** | `-15` | Triggers **`BLOCK`** or **`WARN`** |
+| **MEDIUM** | `-8` | Triggers **`WARN`** |
+| **LOW** | `-3` | Informational / Hygiene |
+
+> **Important Scope Note:** Automated pre-deployment checks cannot guarantee the absence of business-logic flaws, broken access control, or zero-day vulnerabilities. A `100/100` score is **not** proof that an application is completely secure.
+
+---
+
+## Security-First Guardrails
+
+Because this is a cybersecurity platform, the scanner itself enforces strict defensive boundaries:
+
+- **Strict SSRF Defense** — Blocks `localhost`, loopback, private IPv4/IPv6 ranges, and cloud metadata endpoints (`169.254.169.254`), including DNS resolution and redirect-chain validation.
+- **Safe Archive Handling** — Verifies ZIP magic bytes, enforces file size and file count limits, blocks Zip-Slip path traversal and symlinks, **never executes uploaded code**, and auto-cleans temporary files.
+- **Auth & API Hardening** — `bcrypt` (12 rounds) password hashing, JWT Bearer sessions, Google OAuth 2.0, `helmet` security headers, Zod input validation, Express rate limiting, and credential-redacted logging.
+
+---
+
+## Architecture & Project Structure
+
+```text
+One-Click-/
+├── frontend/                        # React 18 + Vite + Tailwind CSS + Recharts + JSZip
 │   ├── src/
-│   │   ├── config/            # Env & Prisma singleton
-│   │   ├── controllers/       # Route handlers
-│   │   ├── middleware/        # Auth, RBAC, rate limiting, Multer upload, errors
-│   │   ├── routes/            # REST API routes
-│   │   ├── services/          # Orchestrator, PDFKit, AI explanation, scanners/
-│   │   └── utils/             # SSRF protection, ZIP security, redacted logger
-│   ├── tests/                 # Automated security & engine tests
-│   ├── uploads/               # Ephemeral ZIP staging (auto-cleaned)
-│   └── reports/               # Generated PDF reports
-├── .env.example
-└── .gitignore
+│   │   ├── components/              # ProtectedRoute, StatusBadge, SeverityBadge, GoogleAuthButton
+│   │   ├── hooks/                   # AuthContext & zero-wait cached session hook (useAuth)
+│   │   ├── layouts/                 # DashboardLayout with account menu & animated logout modal
+│   │   ├── pages/                   # Landing, Login, Register, Overview, New Scan, Progress, Results,
+│   │   │                            # Vulnerability Details, History, Reports, Profile (4-tab), Upgrade, Admin
+│   │   ├── services/                # Axios client & API wrappers
+│   │   └── utils/                   # Formatters, PDF download, SWR cache, route prefetcher
+│   └── vite.config.js               # Vendor chunk splitting (react, recharts, jszip, lucide)
+├── backend/                         # Node.js + Express + Prisma + PDFKit
+│   ├── prisma/
+│   │   └── schema.prisma            # PostgreSQL schema (User, Project, Scan, Vulnerability, ScanReport, ScanLog)
+│   ├── src/
+│   │   ├── config/                  # Env configuration & Prisma client
+│   │   ├── controllers/             # Auth, Projects, Scans, Vulnerabilities, Dashboard, Billing, Admin
+│   │   ├── middleware/              # JWT auth, RBAC, Multer upload, rate limiter, error handler
+│   │   ├── routes/                  # Modular REST API routes
+│   │   ├── services/                # Scan orchestrator, PDFKit generator, AI explanation, scanners/
+│   │   └── utils/                   # SSRF guard, ZIP extractor, logger
+│   └── tests/                       # Security & engine unit tests
+├── vercel.json                      # Vercel Services multi-service routing (Express + Vite SPA)
+└── .env.example
 ```
+
+---
+
+## API Reference
+
+| Domain | Endpoints |
+| :--- | :--- |
+| **Auth** | `POST /api/auth/register` · `POST /api/auth/login` · `GET /api/auth/google` · `GET /api/auth/profile` · `PATCH /api/auth/profile` · `PATCH /api/auth/password` |
+| **Projects** | `POST /api/projects` · `GET /api/projects` · `GET /api/projects/:id` |
+| **Scans** | `POST /api/scans/url` · `POST /api/scans/upload` · `GET /api/scans` · `GET /api/scans/:id` · `GET /api/scans/:id/status` |
+| **Findings & Reports** | `GET /api/scans/:id/vulnerabilities` · `GET /api/vulnerabilities/:id` · `GET /api/scans/:id/report` |
+| **Dashboard & Billing** | `GET /api/dashboard/summary` · `GET /api/dashboard/activity` · `GET /api/billing/status` · `POST /api/billing/cashfree/order` · `POST /api/billing/cashfree/verify` |
+| **Admin (RBAC)** | `GET /api/admin/users` · `PATCH /api/admin/users/:id/role` · `GET /api/admin/scans` · `GET /api/admin/system-status` |
 
 ---
 
 ## Local Installation & Setup
 
 ### 1. Prerequisites
-- Node.js 20+
-- MySQL 8.0+ (running locally or hosted)
+- **Node.js 20+**
+- **PostgreSQL** database (e.g., Supabase or local Postgres)
 - Optional CLI scanners on `PATH`: `gitleaks`, `osv-scanner`
 
 ### 2. Configure Environment
-Copy `.env.example` to `backend/.env` and update `DATABASE_URL` and `JWT_SECRET`:
+Copy `.env.example` to `backend/.env` and configure your database, JWT, OAuth, and Cashfree keys:
+
 ```env
-DATABASE_URL="mysql://root:password@localhost:3306/security_scanner"
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/postgres"
 JWT_SECRET="replace-with-a-strong-random-64-char-secret"
+FRONTEND_URL="http://localhost:5173"
+CASHFREE_APP_ID="your-cashfree-app-id"
+CASHFREE_SECRET_KEY="your-cashfree-secret-key"
 ```
 
-### 3. Database Setup (MySQL + Prisma)
-Create the `security_scanner` database in MySQL, then run:
+### 3. Database & Backend Startup
 ```bash
 cd backend
 npm install
 npx prisma generate
 npx prisma migrate deploy
-```
-
-### 4. Start Backend & Frontend
-Terminal 1 (Backend):
-```bash
-cd backend
 npm run dev
 ```
-Terminal 2 (Frontend):
+
+### 4. Frontend Startup
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Open `http://localhost:5173`.
+Open **`http://localhost:5173`**.
 
 ---
 
-## Running Tests
+## Testing & Verification
 
-Backend unit & security tests:
 ```bash
-cd backend
-npm test
-```
+# Backend security & scanner tests
+cd backend && npm test
 
-Frontend production build check:
-```bash
-cd frontend
-npm run build
+# Frontend production build
+cd frontend && npm run build
 ```
 
 ---
 
 ## Deployment
 
-- **Frontend (Vercel)**: Set root directory to `frontend`, build command `npm run build`, output directory `dist`, and configure `VITE_API_URL` to your Render backend URL (`/api`).
-- **Backend (Render)**: Set root directory to `backend`, build command `npm install && npx prisma generate && npx prisma migrate deploy`, start command `npm start`, and configure `DATABASE_URL`, `JWT_SECRET`, and `FRONTEND_URL`.
-- **Database**: Any MySQL 8.0+ compatible hosted database (e.g., Railway, Aiven, PlanetScale, AWS RDS).
+Configured for **Vercel Services** via [`vercel.json`](./vercel.json):
+- **Frontend**: Vite static build (`frontend/dist`) served on the global edge CDN.
+- **Backend**: Express serverless entrypoint (`backend/src/app.js`) mapped under `/api/(.*)`.
+- **Database**: Hosted PostgreSQL (Supabase) connected via `DATABASE_URL`.
 
 ---
 
-## Limitations & Disclaimer
-- Automated pre-deployment checks cannot guarantee the absence of business-logic flaws, broken access control, or zero-day vulnerabilities.
-- A high security score (e.g., 100/100) is **not** proof that a website or codebase is completely secure.
-- Only scan URLs and repositories you own or have explicit written authorization to test.
+<div align="center">
+
+**One-Click Pre-Deployment Security Scanner** — *Only scan websites and repositories you own or have explicit written authorization to test.*
+
+</div>
